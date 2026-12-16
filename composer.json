@@ -19,7 +19,9 @@
     },
     "require": {
         "php": "^8.2",
-        "quiqqer/core": "^2",
+        "quiqqer/core": "^2.46",
+        "quiqqer/qui": "^1.16.1",
+        "quiqqer/bricks": "^2.45",
         "quiqqer/slider": "^2.5",
         "quiqqer/components": "^1",
         "quiqqer/fontawesome": "^6",

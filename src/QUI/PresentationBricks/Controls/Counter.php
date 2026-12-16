@@ -96,7 +96,8 @@ class Counter extends QUI\Control
         $itemMaxWidth = $this->sanitizeCssLength((string)$this->getAttribute('itemMaxWidth'));
         $gap = $this->getGapPresetValue();
         $numberSize = $this->getNumberSizePresetValue();
-        $accentColor = $this->sanitizeCssColor((string)$this->getAttribute('accentColor'));
+        $accent = $this->getAttribute('accentColor');
+        $accentColor = is_string($accent) ? QUI\Projects\Colors::toCss(trim($accent)) : '';
 
         if ($maxWidth !== '') {
             $this->setCustomVariable('maxWidth', $maxWidth);
@@ -331,21 +332,6 @@ class Counter extends QUI\Control
 
         if (preg_match('/^[0-9]+(?:\.[0-9]+)?$/', $value) === 1) {
             return $value . 'px';
-        }
-
-        return $value;
-    }
-
-    private function sanitizeCssColor(string $value): string
-    {
-        $value = trim($value);
-
-        if ($value === '') {
-            return '';
-        }
-
-        if (preg_match('/^#[0-9A-Fa-f]{3,8}$/', $value) !== 1) {
-            return '';
         }
 
         return $value;

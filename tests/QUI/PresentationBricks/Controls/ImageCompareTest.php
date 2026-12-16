@@ -353,7 +353,7 @@ class ImageCompareTest extends TestCase
             iterator_to_array($xPath->query('option', $setting) ?: [])
         );
 
-        $this->assertSame(['brand', 'white', 'black'], $values);
+        $this->assertSame(['brand', 'white', 'black', 'custom'], $values);
         $this->assertSame('brand', $xPath->evaluate('string(defaultValue)', $setting));
     }
 

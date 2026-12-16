@@ -141,6 +141,9 @@
         <locale name="control.ImageCompare.handleColor.black" context="administration">
 <fr><![CDATA[Noir]]></fr>
         </locale>
+        <locale name="control.ImageCompare.handleColor.custom" context="administration">
+<fr><![CDATA[Couleur personnalisée]]></fr>
+        </locale>
         <locale name="control.ImageCompare.introAnimation" context="administration">
 <fr><![CDATA[Animation d’introduction]]></fr>
         </locale>

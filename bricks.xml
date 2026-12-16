@@ -146,7 +146,8 @@
                     <defaultValue>circle</defaultValue>
                 </setting>
 
-                <setting name="handleColor" type="select">
+                <setting name="handleColor" type="select"
+                         data-qui="package/quiqqer/core/bin/QUI/controls/settings/Dependency">
                     <locale group="quiqqer/presentation-bricks"
                             var="control.ImageCompare.handleColor"/>
                     <description>
@@ -165,7 +166,19 @@
                         <locale group="quiqqer/presentation-bricks"
                                 var="control.ImageCompare.handleColor.black"/>
                     </option>
+                    <option value="custom">
+                        <locale group="quiqqer/presentation-bricks"
+                                var="control.ImageCompare.handleColor.custom"/>
+                    </option>
                     <defaultValue>brand</defaultValue>
+                </setting>
+
+                <setting name="handleCustomColor" type="color"
+                         data-qui-options-references="1" data-qui-options-dark="1"
+                         data-qui-options-defaultcolor=""
+                         data-dependency="handleColor" data-dependency-options="custom">
+                    <locale group="quiqqer/presentation-bricks"
+                            var="control.ImageCompare.handleColor"/>
                 </setting>
 
                 <setting name="orientation" type="select">
@@ -418,7 +431,9 @@
                             var="control.WallpaperText.image-background-fixed"/>
                 </setting>
 
-                <setting name="bg-color" type="color">
+                <setting name="bg-color" type="color"
+                         data-qui-options-references="1" data-qui-options-dark="1"
+                         data-qui-options-defaultcolor="">
                     <locale group="quiqqer/presentation-bricks"
                             var="control.WallpaperText.bg-color"/>
                 </setting>
@@ -473,7 +488,9 @@
                             var="control.WallpaperText.contentMaxWidth"/>
                 </setting>
 
-                <setting name="fontColor" type="color">
+                <setting name="fontColor" type="color"
+                         data-qui-options-references="1" data-qui-options-dark="1"
+                         data-qui-options-defaultcolor="">
                     <locale group="quiqqer/presentation-bricks"
                             var="control.WallpaperText.fontColor"/>
                     <description>
@@ -585,12 +602,14 @@
                             var="control.WallpaperText.image-background-fixed"/>
                 </setting>
 
-                <setting name="bg-color" type="color">
+                -->
+
+                <setting name="bg-color" type="color"
+                         data-qui-options-references="1" data-qui-options-dark="1"
+                         data-qui-options-defaultcolor="">
                     <locale group="quiqqer/presentation-bricks"
                             var="control.WallpaperText.bg-color"/>
                 </setting>
-
-                -->
 
 
             </settings>
@@ -756,7 +775,9 @@
                     </option>
                 </setting>
 
-                <setting name="accentColor" type="color">
+                <setting name="accentColor" type="color"
+                         data-qui-options-references="1" data-qui-options-dark="1"
+                         data-qui-options-defaultcolor="">
                     <locale group="quiqqer/presentation-bricks"
                             var="brick.setting.counter.accentColor"/>
                 </setting>
@@ -1022,7 +1043,9 @@
                                 var="control.backgroundVideo.lazyLoadMode.afterWindowLoad"/>
                     </option>
                 </setting>
-                <setting name="backgroundColor" type="color">
+                <setting name="backgroundColor" type="color"
+                         data-qui-options-references="1" data-qui-options-dark="1"
+                         data-qui-options-defaultcolor="#333">
                     <locale group="quiqqer/presentation-bricks"
                             var="control.backgroundVideo.backgroundColor"/>
                 </setting>
@@ -1078,7 +1101,9 @@
                     </description>
                 </setting>
 
-                <setting name="fontColor" type="color">
+                <setting name="fontColor" type="color"
+                         data-qui-options-references="1" data-qui-options-dark="1"
+                         data-qui-options-defaultcolor="#fff">
                     <locale group="quiqqer/presentation-bricks"
                             var="control.backgroundVideo.fontColor"/>
                 </setting>

@@ -63,20 +63,16 @@ class BackgroundVideo extends QUI\Control
     public function getBody(): string
     {
         $Engine = QUI::getTemplateManager()->getEngine();
-        $backgroundColor = '#333';
+        $backgroundColor = QUI\Projects\Colors::toCss($this->getAttribute('backgroundColor')) ?: '#333';
         $autoplay = false;
         $muted = false;
         $loop = false;
         $playsinline = false;
         $backgroundVideoBrightness = 50;
-        $fontColor = '#fff';
+        $fontColor = QUI\Projects\Colors::toCss($this->getAttribute('fontColor')) ?: '#fff';
         $contentMaxWidth = false;
         $defaultBtnPos = '';
         $delayVideoLoad = false;
-
-        if ($this->getAttribute('backgroundColor')) {
-            $backgroundColor = $this->getAttribute('backgroundColor');
-        }
 
         if ($this->getAttribute('autoplay')) {
             $autoplay = $this->getAttribute('autoplay');
@@ -103,10 +99,6 @@ class BackgroundVideo extends QUI\Control
         }
 
         $backgroundVideoBrightness = $backgroundVideoBrightness / 100;
-
-        if ($this->getAttribute('fontColor')) {
-            $fontColor = $this->getAttribute('fontColor');
-        }
 
         if (
             intval($this->getAttribute('contentMaxWidth')) &&
