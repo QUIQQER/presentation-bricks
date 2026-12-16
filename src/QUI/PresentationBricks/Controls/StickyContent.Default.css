@@ -1,6 +1,8 @@
 @CHARSET "UTF-8";
 
 .qui-control-stickyContent {
+    --_stickyBg: var(--quiqqer-presentationBricks-stickyContent-bgColor, var(--_q-controlConf-stickyContentBg));
+    background-color: var(--_stickyBg, transparent);
     position: relative;
     overflow: hidden;
 }
@@ -115,7 +117,7 @@
         top: 0;
         height: 50%;
         text-align: center;
-        background: #fff;
+        background: var(--_stickyBg, #fff);
         padding: 1em;
         /*box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.1)*/
     }

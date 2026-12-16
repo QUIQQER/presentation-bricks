@@ -7,6 +7,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ProgressbarSettings', [
 
     'qui/QUI',
     'qui/controls/Control',
+    'qui/controls/elements/ColorPopup',
     'qui/controls/windows/Confirm',
     'qui/controls/buttons/Button',
     'qui/controls/buttons/Switch',
@@ -20,6 +21,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ProgressbarSettings', [
 
 ], function (QUI,
              QUIControl,
+             ColorPopup,
              QUIConfirm,
              QUIButton,
              QUISwitch,
@@ -54,7 +56,13 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ProgressbarSettings', [
 
             this.$data = [];
 
+            this.$Preview = new ColorPopup({references: true, dark: true});
+            this.$Preview.addEvent('paletteLoad', () => {
+                this.$renderColors();
+            });
+
             this.addEvents({
+                onDestroy: () => this.$Preview.destroy(),
                 onImport: this.$onImport
             });
         },
@@ -194,15 +202,15 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ProgressbarSettings', [
 
 
             try {
-                this.$data = JSON.decode(this.$Input.value);
-
-                if (typeOf(this.$data) !== 'array') {
-                    this.$data = [];
+                const entries = JSON.parse(this.$Input.value || '[]');
+                if (Array.isArray(entries)) {
+                    this.$data = entries.filter(entry => entry && typeof entry === 'object' && !Array.isArray(entry));
                 }
-
-                this.refresh();
             } catch (e) {
+                this.$data = [];
             }
+
+            this.refresh();
         },
 
         /**
@@ -244,12 +252,10 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ProgressbarSettings', [
 
             for (i = 0, len = this.$data.length; i < len; i++) {
                 entry = this.$data[i];
-                insert = {};
-
-                entry.isDisabled = parseInt(entry.isDisabled);
+                insert = {entry: entry};
 
                 insert.isDisabledDisplay = new QUISwitch({
-                    status: entry.isDisabled,
+                    status: parseInt(entry.isDisabled),
                     name: i,
                     uid: i,
                     events: {
@@ -274,23 +280,10 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ProgressbarSettings', [
                     }
                 }
 
-                insert.setColor = !!entry.setColor;
-                insert.color = entry.color || '';
-
-                insert.colorDisplay = new Element('div', {
-                    styles: {
-                        width: 24,
-                        height: 24,
-                        borderRadius: 3,
-                        border: '1px solid rgba(0, 0, 0, .15)',
-                        backgroundColor: insert.setColor && insert.color ? insert.color : 'transparent',
-                        backgroundImage: insert.setColor && insert.color
-                            ? 'none'
-                            : 'linear-gradient(45deg, #eee 25%, transparent 25%, transparent 75%, #eee 75%), linear-gradient(45deg, #eee 25%, transparent 25%, transparent 75%, #eee 75%)',
-                        backgroundSize: '8px 8px',
-                        backgroundPosition: '0 0, 4px 4px'
-                    }
-                });
+                insert.colorDisplay = document.createElement('div');
+                insert.colorDisplay.className = 'qui-colorField';
+                insert.colorDisplay.style.display = 'flex';
+                insert.colorDisplay.style.gap = '0.5rem';
 
                 data.push(insert);
             }
@@ -298,6 +291,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ProgressbarSettings', [
             this.$Grid.setData({
                 data: data
             });
+            this.$renderColors();
 
             var buttons = this.$Grid.getButtons(),
 
@@ -321,6 +315,18 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ProgressbarSettings', [
             Down.disable();
             Edit.disable();
             Delete.disable();
+        },
+
+        $renderColors: function () {
+            for (const {entry, colorDisplay} of this.$Grid?.getData() ?? []) {
+                const enabled = [true, 1, '1'].includes(entry.setColor);
+                this.$Preview.renderPreview(colorDisplay, enabled ? entry.color ?? '' : '');
+
+                // The grid captures a static cell title before the project palette loads.
+                if (colorDisplay.parentElement) {
+                    colorDisplay.parentElement.title = colorDisplay.getAttribute('aria-label');
+                }
+            }
         },
 
         /**
@@ -375,30 +381,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ProgressbarSettings', [
                 return;
             }
 
-            var entry = {
-                title: '',
-                percent: '',
-                setColor: false,
-                color: ''
-            };
-
-            if ("title" in params) {
-                entry.title = params.title;
-            }
-
-            if ("percent" in params) {
-                entry.percent = params.percent;
-            }
-
-            if ("setColor" in params) {
-                entry.setColor = !!params.setColor;
-            }
-
-            if ("color" in params) {
-                entry.color = params.color;
-            }
-
-            this.$data[index] = entry;
+            Object.assign(this.$data[index], params);
 
             this.refresh();
             this.update();
@@ -432,6 +415,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ProgressbarSettings', [
          */
         setProject: function (Project) {
             this.setAttribute('project', Project);
+            this.$Preview.setProject(Project);
 
             var controls = QUI.Controls.getControlsInElement(this.getElm());
 
@@ -450,17 +434,8 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ProgressbarSettings', [
          * Refresh the data sorting in dependence of the grid
          */
         $refreshSorting: function () {
-            var gridData = this.$Grid.getData(),
-                data = [];
-
-            for (var i = 0, len = gridData.length; i < len; i++) {
-                data.push({
-                    title: gridData[i].title,
-                    percent: gridData[i].percent
-                });
-            }
-
-            this.$data = data;
+            this.$data = this.$Grid.getData().map(row => row.entry);
+            this.$renderColors();
             this.update();
         },
 
@@ -508,15 +483,9 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ProgressbarSettings', [
                 return Promise.resolve();
             }
 
-            data = data[0];
             index = index[0];
 
-            return this.$createDialog({
-                title: data.title || '',
-                percent: data.percent !== undefined ? data.percent : '',
-                setColor: !!data.setColor,
-                color: data.color || '#000000'
-            }).then(function (Dialog) {
+            return this.$createDialog(data[0].entry).then(function (Dialog) {
                 Dialog.addEvent('onSubmit', function () {
                     Dialog.Loader.show();
 
@@ -581,8 +550,8 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ProgressbarSettings', [
             var initialData = {
                 title: initial.title || '',
                 percent: initial.percent !== undefined && initial.percent !== null ? initial.percent : '',
-                color: initial.color || '#000000',
-                setColor: !!initial.setColor
+                color: initial.color ?? '#000000',
+                setColor: [true, 1, '1'].includes(initial.setColor)
             };
 
             return new Promise(function (resolve) {
@@ -613,15 +582,11 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ProgressbarSettings', [
                                     'class': 'quiqqer-bricks-progressbar-settings-entry'
                                 }).inject(Win.getContent());
 
-                            var ColorRow = Container.getElement('.quiqqer-bricks-progressbar-settings-entry-color-row');
-                            var SetColorCheckbox = Container.getElement('input[name="setColor"]');
-
-                            if (SetColorCheckbox && ColorRow) {
-                                SetColorCheckbox.addEventListener('change', function () {
-                                    ColorRow.setStyle('display', SetColorCheckbox.checked ? '' : 'none');
-                                });
-                            }
-
+                            const ColorRow = Container.querySelector('[data-name="color-row"]');
+                            const SetColorCheckbox = Container.querySelector('[data-name="set-color"]');
+                            SetColorCheckbox.addEventListener('change', () => {
+                                ColorRow.style.display = SetColorCheckbox.checked ? '' : 'none';
+                            });
 
                             QUI.parse(Container).then(function () {
                                 return ControlsUtils.parse(Container);

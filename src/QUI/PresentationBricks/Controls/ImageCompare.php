@@ -29,7 +29,7 @@ class ImageCompare extends QUI\Control
 
     protected const HANDLE_STYLES = ['circle', 'line'];
 
-    protected const HANDLE_COLORS = ['brand', 'white', 'black'];
+    protected const HANDLE_COLORS = ['brand', 'white', 'black', 'custom'];
 
     protected const ASPECT_RATIOS = [
         'auto' => '',
@@ -57,6 +57,7 @@ class ImageCompare extends QUI\Control
             'labelStyle' => 'box',
             'handleStyle' => 'circle',
             'handleColor' => 'brand',
+            'handleCustomColor' => '',
             'orientation' => 'horizontal',
             'startPosition' => 50,
             'aspectRatio' => 'auto',
@@ -97,6 +98,13 @@ class ImageCompare extends QUI\Control
         $handleStyle = $this->normalize('handleStyle', self::HANDLE_STYLES);
         $handleColor = $this->normalize('handleColor', self::HANDLE_COLORS);
         $startPosition = $this->normalizeStartPosition();
+
+        if ($handleColor === 'custom') {
+            $this->setCustomVariable(
+                'handleColor',
+                QUI\Projects\Colors::toCss($this->getAttribute('handleCustomColor'))
+            );
+        }
 
         $this->addCSSClass('quiqqer-presentationBricks-imageCompare--' . $orientation);
         $this->addCSSClass('quiqqer-presentationBricks-imageCompare--label-' . $labelStyle);
@@ -164,9 +172,9 @@ class ImageCompare extends QUI\Control
      */
     protected function normalize(string $attribute, array $allowed): string
     {
-        $value = (string)$this->getAttribute($attribute);
+        $value = $this->getAttribute($attribute);
 
-        if (in_array($value, $allowed, true)) {
+        if (is_string($value) && in_array($value, $allowed, true)) {
             return $value;
         }
 

@@ -30,18 +30,20 @@
                         {{fieldSetColor}}
                     </span>
                     <span class="field-container-field">
-                        <input type="checkbox" name="setColor" {{setColorChecked}}/>
+                        <input type="checkbox" name="setColor" data-name="set-color" {{setColorChecked}}/>
                     </span>
                 </label>
             </td>
         </tr>
-        <tr class="quiqqer-bricks-progressbar-settings-entry-color-row" style="{{colorRowStyle}}">
+        <tr class="quiqqer-bricks-progressbar-settings-entry-color-row" data-name="color-row" style="{{colorRowStyle}}">
             <td>
                 <label class="field-container">
                     <span class="field-container-item">
                         {{fieldColor}}
                     </span>
-                    <input name="color" type="color" value="{{color}}" class="field-container-field"/>
+                    <input name="color" type="color" data-realvalue="{{color}}"
+                           data-qui-options-references="1" data-qui-options-dark="1"
+                           data-qui-options-defaultcolor="#000000" class="field-container-field"/>
                 </label>
             </td>
         </tr>
