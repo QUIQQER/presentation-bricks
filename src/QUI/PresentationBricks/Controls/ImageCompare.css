@@ -42,6 +42,13 @@
     transition: --_pos var(--_transition);
 }
 
+.quiqqer-presentationBricks-imageCompare--handleColor-custom {
+    --_handleBase: var(--_q-controlConf-handleColor, var(--qui-colors-primary, #2f7fed));
+    --_handleColor: var(--quiqqer-presentationBricks-imageCompare-handleColor, var(--_handleBase));
+    --_handleSolid: var(--quiqqer-presentationBricks-imageCompare-handleSolid, var(--_handleBase));
+    --_handleContrast: var(--quiqqer-presentationBricks-imageCompare-handleContrast, oklch(from var(--_handleSolid) clamp(0, (0.62 - l) * 100, 1) 0 0 / 1));
+}
+
 /* ---- handle color presets (line + knob = main, icon = contrast) ---- */
 
 .quiqqer-presentationBricks-imageCompare--handleColor-white {

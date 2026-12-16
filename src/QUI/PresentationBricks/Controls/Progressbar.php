@@ -115,15 +115,9 @@ class Progressbar extends QUI\Control
             $percent = isset($entry['percent']) ? (int) $entry['percent'] : 0;
             $percent = max(0, min(100, $percent));
 
-            $color = '';
-            if (
-                !empty($entry['setColor'])
-                && !empty($entry['color'])
-                && is_string($entry['color'])
-                && preg_match('/^#[0-9A-Fa-f]{3,8}$/', $entry['color']) === 1
-            ) {
-                $color = $entry['color'];
-            }
+            $color = in_array($entry['setColor'] ?? false, [true, 1, '1'], true)
+                ? QUI\Projects\Colors::toCss($entry['color'] ?? '')
+                : '';
 
             $progressbarData[] = [
                 'index' => $index++,

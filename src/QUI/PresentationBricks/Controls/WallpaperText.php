@@ -67,11 +67,7 @@ class WallpaperText extends QUI\Control
             $this->setStyle('min-height', $this->getAttribute('minHeight'));
         }
 
-        $bgColor = 'transparent';
-
-        if ($this->getAttribute('bg-color')) {
-            $bgColor = $this->getAttribute('bg-color');
-        }
+        $bgColor = QUI\Projects\Colors::toCss($this->getAttribute('bg-color')) ?: 'transparent';
 
         $contentMaxWidth = $this->getAttribute('contentMaxWidth');
 
@@ -83,7 +79,7 @@ class WallpaperText extends QUI\Control
         $this->setCustomVariable('imageBgPos', $this->getAttribute('imageBackgroundPos'));
         $this->setCustomVariable('contentPos', $this->getAttribute('content-position'));
         $this->setCustomVariable('minHeight', $this->getAttribute('minHeight'));
-        $this->setCustomVariable('fontColor', $this->getAttribute('fontColor'));
+        $this->setCustomVariable('fontColor', QUI\Projects\Colors::toCss($this->getAttribute('fontColor')));
         $this->setCustomVariable('contentMaxWidth', $contentMaxWidth);
 
         $Engine->assign([

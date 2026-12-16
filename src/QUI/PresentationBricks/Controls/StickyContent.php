@@ -27,6 +27,7 @@ class StickyContent extends QUI\Control
         // default options
         $this->setAttributes([
             'class' => 'qui-control-brick',
+            'bg-color' => '',
             'limit' => 5,
             'order' => 'c_date DESC',
             'parentInputList' => false,
@@ -49,6 +50,12 @@ class StickyContent extends QUI\Control
     {
         $Engine = QUI::getTemplateManager()->getEngine();
 
+        $background = QUI\Projects\Colors::toCss($this->getAttribute('bg-color'));
+
+        if ($background !== '') {
+            $this->setStyle('--_q-controlConf-stickyContentBg', $background);
+        }
+
         $start = 0;
         $limit = $this->getAttribute('limit');
         $Project = $this->getProject();
@@ -59,7 +66,7 @@ class StickyContent extends QUI\Control
         }
 
         $children = Utils::getSitesByInputList($Project, $this->getAttribute('site'), [
-            'where' => $this->getAttribute('where'),
+            'where' => $this->getAttribute('where') ?: [],
             'limit' => $start . ',' . $limit,
             'order' => $this->getAttribute('order')
         ]);

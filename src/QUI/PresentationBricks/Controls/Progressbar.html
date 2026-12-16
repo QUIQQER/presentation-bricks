@@ -30,7 +30,7 @@
                  aria-valuemax="100"
                  aria-valuenow="{$bar.percent}"
                  aria-label="{$bar.title|escape:'html'}"
-                 style="--qpb-fill: {$bar.percent}%; --qpb-bar-index: {$bar.index};{if $bar.color} --qpb-bar-color: {$bar.color};{/if}">
+                 style="--qpb-fill: {$bar.percent}%; --qpb-bar-index: {$bar.index};{if $bar.color} --qpb-bar-color: {$bar.color|escape:'html'};{/if}">
 
                 {if $barLayout !== 'overlay'}
                 <div class="quiqqer-presentationBricks-progressbar-control__bar-label" aria-hidden="true">
