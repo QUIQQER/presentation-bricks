@@ -180,6 +180,8 @@
                     <span class="quiqqer-presentationBricks-scrollPinnedCards__hintText" data-name="hintText">
                         {if $scrollHint == 'arrow'}
                             <span class="fa fa-arrow-down" data-name="hintArrow" aria-hidden="true"></span>
+                        {elseif $scrollHint == 'mouse'}
+                            <span class="quiqqer-presentationBricks-scrollPinnedCards__hintMouse" aria-hidden="true"></span>
                         {/if}
                         {locale group="quiqqer/presentation-bricks" var="control.ScrollPinnedCards.scrollHint.text"}
                     </span>

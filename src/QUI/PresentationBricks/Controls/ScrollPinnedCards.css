@@ -343,6 +343,28 @@
     }
 }
 
+@keyframes scrollPinnedCardsWheel {
+    0% {
+        opacity: 0;
+        transform: translateY(0);
+    }
+
+    20% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    65% {
+        opacity: 1;
+        transform: translateY(0.6em);
+    }
+
+    85%, 100% {
+        opacity: 0;
+        transform: translateY(0.6em);
+    }
+}
+
 /*
  * Four of the five conditions for the pin need no JavaScript at all: the
  * device conditions are media queries, and the number of cards is known while
@@ -417,7 +439,7 @@
         margin-block: calc(1rem - var(--_headerGap)) auto;
         opacity: 0;
         text-align: center;
-        transition: opacity 300ms, visibility 300ms;
+        transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1), visibility 300ms;
         visibility: hidden;
         width: min(100%, 24rem);
     }
@@ -442,7 +464,33 @@
     }
 
     .quiqqer-presentationBricks-scrollPinnedCards__hintArrow--active {
-        animation: scrollPinnedCardsNudge 650ms ease-in-out 2;
+        animation: scrollPinnedCardsNudge 650ms cubic-bezier(0.77, 0, 0.175, 1) 2;
+    }
+
+    .quiqqer-presentationBricks-scrollPinnedCards__hintMouse {
+        border: 1.5px solid currentColor;
+        border-radius: 1em;
+        box-sizing: border-box;
+        display: inline-block;
+        height: 1.9em;
+        margin-inline-end: 0.375em;
+        vertical-align: middle;
+        width: 1.15em;
+    }
+
+    .quiqqer-presentationBricks-scrollPinnedCards__hintMouse::before {
+        animation: scrollPinnedCardsWheel 2s cubic-bezier(0.65, 0, 0.35, 1) infinite paused;
+        background: currentColor;
+        border-radius: 1em;
+        content: "";
+        display: block;
+        height: 3px;
+        margin: 0.3em auto 0;
+        width: 3px;
+    }
+
+    .quiqqer-presentationBricks-scrollPinnedCards__hint[data-state="visible"] .quiqqer-presentationBricks-scrollPinnedCards__hintMouse::before {
+        animation-play-state: running;
     }
 
     /*

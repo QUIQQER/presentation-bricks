@@ -98,9 +98,9 @@ class ScrollPinnedCards extends QUI\Control
 
     protected const DEFAULT_COUNTER_MODE = 'inline';
 
-    protected const SCROLL_HINTS = ['arrow', 'progress', 'none'];
+    protected const SCROLL_HINTS = ['arrow', 'mouse', 'progress', 'none'];
 
-    protected const DEFAULT_SCROLL_HINT = 'arrow';
+    protected const DEFAULT_SCROLL_HINT = 'mouse';
 
     /**
      * Button variants of the template design system, identical to the

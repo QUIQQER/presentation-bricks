@@ -915,6 +915,9 @@
         <locale name="control.ScrollPinnedCards.scrollHint.arrow" context="administration">
 <en><![CDATA[Arrow with text]]></en>
         </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.mouse" context="administration">
+<en><![CDATA[Mouse with text]]></en>
+        </locale>
         <locale name="control.ScrollPinnedCards.scrollHint.progress" context="administration">
 <en><![CDATA[Progress bar with text]]></en>
         </locale>

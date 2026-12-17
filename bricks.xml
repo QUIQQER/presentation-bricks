@@ -1445,6 +1445,10 @@
                         <locale group="quiqqer/presentation-bricks"
                                 var="control.ScrollPinnedCards.scrollHint.arrow"/>
                     </option>
+                    <option value="mouse">
+                        <locale group="quiqqer/presentation-bricks"
+                                var="control.ScrollPinnedCards.scrollHint.mouse"/>
+                    </option>
                     <option value="progress">
                         <locale group="quiqqer/presentation-bricks"
                                 var="control.ScrollPinnedCards.scrollHint.progress"/>
@@ -1453,7 +1457,7 @@
                         <locale group="quiqqer/presentation-bricks"
                                 var="control.ScrollPinnedCards.scrollHint.none"/>
                     </option>
-                    <defaultValue>arrow</defaultValue>
+                    <defaultValue>mouse</defaultValue>
                 </setting>
 
                 <setting name="counterMode" type="select"

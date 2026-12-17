@@ -900,6 +900,9 @@
         <locale name="control.ScrollPinnedCards.scrollHint.arrow" context="administration">
 <fr><![CDATA[Flèche avec texte]]></fr>
         </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.mouse" context="administration">
+<fr><![CDATA[Souris avec texte]]></fr>
+        </locale>
         <locale name="control.ScrollPinnedCards.scrollHint.progress" context="administration">
 <fr><![CDATA[Barre de progression avec texte]]></fr>
         </locale>
