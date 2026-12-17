@@ -906,6 +906,22 @@
 <de><![CDATA[Blendet auf jeder Karte eine fortlaufende Nummer (01, 02, 03 …) ein. Die Nummer ergibt sich automatisch aus der Reihenfolge der Karten und muss nicht gepflegt werden.]]></de>
         </locale>
 
+        <locale name="control.ScrollPinnedCards.scrollHint" context="administration">
+<de><![CDATA[Scrollhinweis]]></de>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.desc" context="administration">
+<de><![CDATA[Der Hinweis erscheint unter den Karten, wenn der Abschnitt beim Scrollen stehen bleibt.]]></de>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.arrow" context="administration">
+<de><![CDATA[Pfeil mit Text]]></de>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.progress" context="administration">
+<de><![CDATA[Fortschrittsbalken mit Text]]></de>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.none" context="administration">
+<de><![CDATA[Deaktiviert]]></de>
+        </locale>
+
         <locale name="control.ScrollPinnedCards.counterMode" context="administration">
 <de><![CDATA[Position des Zählers]]></de>
         </locale>
@@ -1434,6 +1450,9 @@
         </locale>
         <locale name="control.video.btn.title">
 <de><![CDATA[Video abspielen]]></de>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.text">
+<de><![CDATA[Für weitere Karten nach unten scrollen]]></de>
         </locale>
         <locale name="control.ScrollPinnedCards.cards.label">
 <de><![CDATA[Karten]]></de>

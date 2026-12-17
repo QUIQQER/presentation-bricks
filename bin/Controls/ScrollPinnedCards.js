@@ -68,6 +68,9 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ScrollPinnedCards', [
             this.$Counter = null;
             this.$CounterCurrent = null;
             this.$CounterLive = null;
+            this.$Hint = null;
+            this.$HintProgress = null;
+            this.$HintArrow = null;
 
             this.$cards = [];
             this.$distance = 0;
@@ -77,6 +80,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ScrollPinnedCards', [
             this.$lastFrame = 0;
             this.$index = 0;
             this.$isPinned = false;
+            this.$pinStarted = false;
             this.$frame = null;
             this.$resizeFrame = null;
             this.$queries = [];
@@ -109,6 +113,9 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ScrollPinnedCards', [
             }
 
             this.$cards = Array.from(Elm.querySelectorAll('[data-name="card"]'));
+            this.$Hint = this.$Viewport.querySelector('[data-name="hintText"]')?.parentElement;
+            this.$HintProgress = this.$Viewport.querySelector('[data-name="hintProgress"]');
+            this.$HintArrow = this.$Viewport.querySelector('[data-name="hintArrow"]');
 
             this.$setupCounter();
             this.$watchMediaQueries();
@@ -474,6 +481,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ScrollPinnedCards', [
             }
 
             this.$isPinned = false;
+            this.$Hint?.removeAttribute('data-state');
 
             if (this.$Counter) {
                 this.$Counter.setAttribute('hidden', 'hidden');
@@ -696,13 +704,45 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ScrollPinnedCards', [
          * @return {number}
          */
         $getProgress: function () {
+            const scrolled = -this.$PinWrapper.getBoundingClientRect().top;
+
+            // Progress is zero both before the pin and at the first card.
+            this.$pinStarted = this.$travel > 0 && scrolled >= -1;
+
             if (this.$travel <= 0) {
                 return 0;
             }
 
-            const scrolled = -this.$PinWrapper.getBoundingClientRect().top;
-
             return Math.min(Math.max(scrolled / this.$travel, 0), 1);
+        },
+
+        $updateHint: function () {
+            if (!this.$Hint) {
+                return;
+            }
+
+            // Wait for the track to settle. Keyboard scrolling can round the
+            // final scroll position to the nearest CSS pixel.
+            const complete = this.$progress === this.$target && (1 - this.$progress) * this.$travel <= 1;
+            let state = 'before';
+
+            if (this.$pinStarted) {
+                state = complete ? 'complete' : 'visible';
+            }
+
+            if (this.$Hint.dataset.state !== state) {
+                this.$Hint.dataset.state = state;
+
+                if (state === 'visible' && this.$HintArrow) {
+                    this.$HintArrow.classList.add('quiqqer-presentationBricks-scrollPinnedCards__hintArrow--active');
+                    this.$HintArrow = null;
+                }
+            }
+
+            if (this.$HintProgress) {
+                const progress = complete ? 1 : this.$progress;
+                this.$HintProgress.style.transform = 'translateX(' + ((progress - 1) * 100) + '%)';
+            }
         },
 
         /**
@@ -712,6 +752,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/ScrollPinnedCards', [
         $apply: function () {
             this.$Track.style.transform = 'translate3d(' + (-this.$progress * this.$distance) + 'px, 0, 0)';
 
+            this.$updateHint();
             this.$setIndex(Math.round(this.$progress * (this.$cards.length - 1)));
         },
 

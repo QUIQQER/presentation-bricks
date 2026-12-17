@@ -906,6 +906,22 @@
 <en><![CDATA[Shows a running number (01, 02, 03 …) on every card. The number follows automatically from the card order and does not have to be maintained.]]></en>
         </locale>
 
+        <locale name="control.ScrollPinnedCards.scrollHint" context="administration">
+<en><![CDATA[Scroll hint]]></en>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.desc" context="administration">
+<en><![CDATA[The hint appears below the cards when the section stays in place during scrolling.]]></en>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.arrow" context="administration">
+<en><![CDATA[Arrow with text]]></en>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.progress" context="administration">
+<en><![CDATA[Progress bar with text]]></en>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.none" context="administration">
+<en><![CDATA[Disabled]]></en>
+        </locale>
+
         <locale name="control.ScrollPinnedCards.counterMode" context="administration">
 <en><![CDATA[Counter position]]></en>
         </locale>
@@ -1434,6 +1450,9 @@
         </locale>
         <locale name="control.video.btn.title">
 <en><![CDATA[Play video]]></en>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.text">
+<en><![CDATA[Scroll down for more cards]]></en>
         </locale>
         <locale name="control.ScrollPinnedCards.cards.label">
 <en><![CDATA[Cards]]></en>

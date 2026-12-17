@@ -891,6 +891,22 @@
 <fr><![CDATA[Affiche un numéro séquentiel (01, 02, 03…) sur chaque carte. Le numéro est calculé automatiquement selon l’ordre des cartes.]]></fr>
         </locale>
 
+        <locale name="control.ScrollPinnedCards.scrollHint" context="administration">
+<fr><![CDATA[Indication de défilement]]></fr>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.desc" context="administration">
+<fr><![CDATA[L’indication apparaît sous les cartes lorsque la section reste fixe pendant le défilement.]]></fr>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.arrow" context="administration">
+<fr><![CDATA[Flèche avec texte]]></fr>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.progress" context="administration">
+<fr><![CDATA[Barre de progression avec texte]]></fr>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.none" context="administration">
+<fr><![CDATA[Désactivée]]></fr>
+        </locale>
+
         <locale name="control.ScrollPinnedCards.counterMode" context="administration">
 <fr><![CDATA[Position du compteur]]></fr>
         </locale>
@@ -1419,6 +1435,9 @@
         </locale>
         <locale name="control.video.btn.title">
 <fr><![CDATA[Lire la vidéo]]></fr>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.text">
+<fr><![CDATA[Faites défiler vers le bas pour voir les autres cartes]]></fr>
         </locale>
         <locale name="control.ScrollPinnedCards.cards.label">
 <fr><![CDATA[Cartes]]></fr>
