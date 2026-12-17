@@ -169,6 +169,24 @@
                     {/foreach}
                 </ul>
             </div>
+
+            {if $mayPin && $scrollHint != 'none'}
+                <div class="quiqqer-presentationBricks-scrollPinnedCards__hint">
+                    {if $scrollHint == 'progress'}
+                        <div class="quiqqer-slider-controls-carousel__progress" aria-hidden="true">
+                            <div class="quiqqer-slider-controls-carousel__progressBar" data-name="hintProgress"></div>
+                        </div>
+                    {/if}
+                    <span class="quiqqer-presentationBricks-scrollPinnedCards__hintText" data-name="hintText">
+                        {if $scrollHint == 'arrow'}
+                            <span class="fa fa-arrow-down" data-name="hintArrow" aria-hidden="true"></span>
+                        {elseif $scrollHint == 'mouse'}
+                            <span class="quiqqer-presentationBricks-scrollPinnedCards__hintMouse" aria-hidden="true"></span>
+                        {/if}
+                        {locale group="quiqqer/presentation-bricks" var="control.ScrollPinnedCards.scrollHint.text"}
+                    </span>
+                </div>
+            {/if}
         </div>
     </div>
 </div>

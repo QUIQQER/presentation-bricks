@@ -891,6 +891,25 @@
 <es><![CDATA[Muestra un número correlativo (01, 02, 03…) en cada tarjeta. El número se calcula automáticamente según el orden de las tarjetas.]]></es>
         </locale>
 
+        <locale name="control.ScrollPinnedCards.scrollHint" context="administration">
+<es><![CDATA[Indicación de desplazamiento]]></es>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.desc" context="administration">
+<es><![CDATA[La indicación aparece debajo de las tarjetas cuando la sección permanece fija al desplazarse.]]></es>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.arrow" context="administration">
+<es><![CDATA[Flecha con texto]]></es>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.mouse" context="administration">
+<es><![CDATA[Ratón con texto]]></es>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.progress" context="administration">
+<es><![CDATA[Barra de progreso con texto]]></es>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.none" context="administration">
+<es><![CDATA[Desactivada]]></es>
+        </locale>
+
         <locale name="control.ScrollPinnedCards.counterMode" context="administration">
 <es><![CDATA[Posición del contador]]></es>
         </locale>
@@ -1419,6 +1438,9 @@
         </locale>
         <locale name="control.video.btn.title">
 <es><![CDATA[Reproducir vídeo]]></es>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.text">
+<es><![CDATA[Desplázate hacia abajo para ver más tarjetas]]></es>
         </locale>
         <locale name="control.ScrollPinnedCards.cards.label">
 <es><![CDATA[Tarjetas]]></es>

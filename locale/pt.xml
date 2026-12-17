@@ -891,6 +891,25 @@
 <pt><![CDATA[Apresenta um número sequencial (01, 02, 03…) em cada cartão. O número é calculado automaticamente a partir da ordem dos cartões.]]></pt>
         </locale>
 
+        <locale name="control.ScrollPinnedCards.scrollHint" context="administration">
+<pt><![CDATA[Dica de rolagem]]></pt>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.desc" context="administration">
+<pt><![CDATA[A dica aparece abaixo dos cartões quando a seção permanece fixa durante a rolagem.]]></pt>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.arrow" context="administration">
+<pt><![CDATA[Seta com texto]]></pt>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.mouse" context="administration">
+<pt><![CDATA[Mouse com texto]]></pt>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.progress" context="administration">
+<pt><![CDATA[Barra de progresso com texto]]></pt>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.none" context="administration">
+<pt><![CDATA[Desativada]]></pt>
+        </locale>
+
         <locale name="control.ScrollPinnedCards.counterMode" context="administration">
 <pt><![CDATA[Posição do contador]]></pt>
         </locale>
@@ -1419,6 +1438,9 @@
         </locale>
         <locale name="control.video.btn.title">
 <pt><![CDATA[Reproduzir vídeo]]></pt>
+        </locale>
+        <locale name="control.ScrollPinnedCards.scrollHint.text">
+<pt><![CDATA[Role para baixo para ver mais cartões]]></pt>
         </locale>
         <locale name="control.ScrollPinnedCards.cards.label">
 <pt><![CDATA[Cartões]]></pt>

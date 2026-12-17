@@ -42,6 +42,9 @@
     --_cardSplitGap: var(--quiqqer-presentationBricks-scrollPinnedCards-cardSplitGap, var(--qui-layout-gap, clamp(1.5rem, 0.5rem + 3cqi, 3rem)));
 
     --_navigationGap: var(--quiqqer-presentationBricks-scrollPinnedCards-navigationGap, var(--qui-spacing, 1rem));
+    --_hintColor: var(--qui-colors-text-muted, inherit);
+    --_hintFontSize: var(--qui-fs-sm, 0.875rem);
+    --_hintProgressColor: var(--qui-colors-primary, currentColor);
     /* The text color and not --qui-colors-focus-ring: that token is a light
        halo meant to sit next to a border and almost vanishes on the card
        surface. The text color keeps its contrast on every card background. */
@@ -330,6 +333,38 @@
 
 /* --------------------------------------------------------- pinned variant */
 
+.quiqqer-presentationBricks-scrollPinnedCards__hint {
+    display: none;
+}
+
+@keyframes scrollPinnedCardsNudge {
+    50% {
+        transform: translateY(0.25em);
+    }
+}
+
+@keyframes scrollPinnedCardsWheel {
+    0% {
+        opacity: 0;
+        transform: translateY(0);
+    }
+
+    20% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    65% {
+        opacity: 1;
+        transform: translateY(0.6em);
+    }
+
+    85%, 100% {
+        opacity: 0;
+        transform: translateY(0.6em);
+    }
+}
+
 /*
  * Four of the five conditions for the pin need no JavaScript at all: the
  * device conditions are media queries, and the number of cards is known while
@@ -386,6 +421,78 @@
         top: 0;
     }
 
+    /* Center the track and hint together, using part of the existing bottom padding. */
+    .quiqqer-presentationBricks-scrollPinnedCards--pinned .quiqqer-presentationBricks-scrollPinnedCards__viewport:has(> .quiqqer-presentationBricks-scrollPinnedCards__hint) {
+        padding-block-end: min(var(--_stagePadding), 0.75rem);
+    }
+
+    .quiqqer-presentationBricks-scrollPinnedCards--pinned .quiqqer-presentationBricks-scrollPinnedCards__hint {
+        --qui-slider-controls-carousel-progress-track: color-mix(in srgb, currentColor 20%, transparent);
+        --qui-slider-controls-carousel-progress-fill: var(--_hintProgressColor);
+
+        align-self: center;
+        color: var(--_hintColor);
+        display: grid;
+        flex: none;
+        font-size: var(--_hintFontSize);
+        gap: 0.5rem;
+        margin-block: calc(1rem - var(--_headerGap)) auto;
+        opacity: 0;
+        text-align: center;
+        transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1), visibility 300ms;
+        visibility: hidden;
+        width: min(100%, 24rem);
+    }
+
+    .quiqqer-presentationBricks-scrollPinnedCards--pinned .quiqqer-presentationBricks-scrollPinnedCards__hint[data-state="visible"] {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .quiqqer-presentationBricks-scrollPinnedCards--pinned .quiqqer-presentationBricks-scrollPinnedCards__hint[data-state="complete"] {
+        transition-delay: 500ms;
+    }
+
+    .quiqqer-presentationBricks-scrollPinnedCards__hint .quiqqer-slider-controls-carousel__progressBar {
+        transform: translateX(-100%);
+        transition: none;
+        width: 100%;
+    }
+
+    .quiqqer-presentationBricks-scrollPinnedCards__hintText .fa {
+        margin-inline-end: 0.375em;
+    }
+
+    .quiqqer-presentationBricks-scrollPinnedCards__hintArrow--active {
+        animation: scrollPinnedCardsNudge 650ms cubic-bezier(0.77, 0, 0.175, 1) 2;
+    }
+
+    .quiqqer-presentationBricks-scrollPinnedCards__hintMouse {
+        border: 1.5px solid currentColor;
+        border-radius: 1em;
+        box-sizing: border-box;
+        display: inline-block;
+        height: 1.9em;
+        margin-inline-end: 0.375em;
+        vertical-align: middle;
+        width: 1.15em;
+    }
+
+    .quiqqer-presentationBricks-scrollPinnedCards__hintMouse::before {
+        animation: scrollPinnedCardsWheel 2s cubic-bezier(0.65, 0, 0.35, 1) infinite paused;
+        background: currentColor;
+        border-radius: 1em;
+        content: "";
+        display: block;
+        height: 3px;
+        margin: 0.3em auto 0;
+        width: 3px;
+    }
+
+    .quiqqer-presentationBricks-scrollPinnedCards__hint[data-state="visible"] .quiqqer-presentationBricks-scrollPinnedCards__hintMouse::before {
+        animation-play-state: running;
+    }
+
     /*
      * The header keeps its natural height, the track takes the rest of the screen.
      * The nav offset sits on the header alone, not in the viewport padding above:
@@ -418,6 +525,10 @@
         padding-inline: calc((100% - var(--_cardWidth)) / 2);
         width: max-content;
         will-change: transform;
+    }
+
+    .quiqqer-presentationBricks-scrollPinnedCards--pinned .quiqqer-presentationBricks-scrollPinnedCards__viewport:has(> .quiqqer-presentationBricks-scrollPinnedCards__hint) .quiqqer-presentationBricks-scrollPinnedCards__track {
+        margin-block-end: 0;
     }
 
     /* no height here on purpose - the stretch of the track sets it.
