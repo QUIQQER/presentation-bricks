@@ -98,6 +98,10 @@ class ScrollPinnedCards extends QUI\Control
 
     protected const DEFAULT_COUNTER_MODE = 'inline';
 
+    protected const SCROLL_HINTS = ['arrow', 'mouse', 'progress', 'none'];
+
+    protected const DEFAULT_SCROLL_HINT = 'mouse';
+
     /**
      * Button variants of the template design system, identical to the
      * "btnType" list of the Button / Buttons bricks in quiqqer/bricks.
@@ -271,6 +275,7 @@ class ScrollPinnedCards extends QUI\Control
             'imageVerticalAlign' => self::DEFAULT_IMAGE_VERTICAL_ALIGN,
             'imagePadding' => self::DEFAULT_IMAGE_PADDING,
             'buttonSize' => self::DEFAULT_BUTTON_SIZE,
+            'scrollHint' => self::DEFAULT_SCROLL_HINT,
             'counterMode' => 'inline',
             'counterTarget' => ''
         ]);
@@ -373,6 +378,7 @@ class ScrollPinnedCards extends QUI\Control
             'this' => $this,
             'cards' => $this->buildCards($entries),
             'cardsLabel' => $cardsLabel,
+            'scrollHint' => $this->normalize('scrollHint', self::SCROLL_HINTS, self::DEFAULT_SCROLL_HINT),
             'showCounter' => $counterMode !== 'hidden',
             // the one pin condition the server can answer on its own; the
             // template turns it into the class the stylesheet gates on

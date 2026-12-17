@@ -1434,6 +1434,32 @@
                     <defaultValue>1</defaultValue>
                 </setting>
 
+                <setting name="scrollHint" type="select">
+                    <locale group="quiqqer/presentation-bricks"
+                            var="control.ScrollPinnedCards.scrollHint"/>
+                    <description>
+                        <locale group="quiqqer/presentation-bricks"
+                                var="control.ScrollPinnedCards.scrollHint.desc"/>
+                    </description>
+                    <option value="arrow">
+                        <locale group="quiqqer/presentation-bricks"
+                                var="control.ScrollPinnedCards.scrollHint.arrow"/>
+                    </option>
+                    <option value="mouse">
+                        <locale group="quiqqer/presentation-bricks"
+                                var="control.ScrollPinnedCards.scrollHint.mouse"/>
+                    </option>
+                    <option value="progress">
+                        <locale group="quiqqer/presentation-bricks"
+                                var="control.ScrollPinnedCards.scrollHint.progress"/>
+                    </option>
+                    <option value="none">
+                        <locale group="quiqqer/presentation-bricks"
+                                var="control.ScrollPinnedCards.scrollHint.none"/>
+                    </option>
+                    <defaultValue>mouse</defaultValue>
+                </setting>
+
                 <setting name="counterMode" type="select"
                          data-qui="package/quiqqer/core/bin/QUI/controls/settings/Dependency">
                     <locale group="quiqqer/presentation-bricks"
