@@ -11,6 +11,8 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
 ], function (QUIControl) {
     "use strict";
 
+    const preloadDistance = 300;
+
     return new Class({
 
         Extends: QUIControl,
@@ -27,6 +29,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
             delayvideoload     : 0,
             delayvideoloaddelay: 250,
             inlinevideo        : '',
+            loadnearviewport   : 0,
             loop               : 1,
             muted              : 1,
             openinpopup        : true,
@@ -42,9 +45,21 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
             this.isOpen = false;
             this.Video = false;
             this.playIfInViewInitialized = false;
+            this.$eventsController = new AbortController();
 
             this.addEvents({
-                onImport: this.$onImport
+                onImport: this.$onImport,
+                onDestroy: () => {
+                    this.$eventsController.abort();
+                    this.$stopWatching?.();
+                    clearTimeout(this.$loadTimer);
+                    clearTimeout(this.$initialPlayTimer);
+                    clearTimeout(this.$playTimer);
+
+                    if (this.Video) {
+                        this.Video.pause();
+                    }
+                }
             });
         },
 
@@ -52,8 +67,11 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
          * event : on import
          */
         $onImport: function () {
-            const Elm     = this.getElm();
-            this.Video = Elm.querySelector('[data-name="video-element"], video');
+            const Elm = this.getElm();
+            // Older cached markup has no data-name on the container.
+            this.$Container = Elm.querySelector('[data-name="video-container"]') ||
+                Elm.querySelector('.quiqqer-presentationBricks-backgroundVideo-videoContainer');
+            this.Video = this.$Container?.querySelector('[data-name="video-element"], video') ?? null;
 
             // For compatibility reasons, the CSS class 'openVideoInPopupBtn' is also checked here.
             const buttons = Elm.querySelectorAll('.openVideoInPopupBtn, [data-js="openVideoInPopup"], [data-name="open-video-popup"]');
@@ -63,8 +81,13 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
                     len = buttons.length;
 
                 for (i; i < len; i++) {
-                    buttons[i].addEventListener('click', this.openVideoInPopup);
+                    buttons[i].addEventListener('click', this.openVideoInPopup, {signal: this.$eventsController.signal});
                 }
+            }
+
+            if (Number(this.getAttribute('loadnearviewport')) === 1) {
+                this.loadNearViewport();
+                return;
             }
 
             if (parseInt(this.getAttribute('delayvideoload'), 10) === 1) {
@@ -81,7 +104,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
 
         delayVideoLoad: function () {
             const startLoading = () => {
-                window.setTimeout(() => {
+                this.$loadTimer = window.setTimeout(() => {
                     if (!this.Video) {
                         this.Video = this.createVideoElement();
                     }
@@ -99,11 +122,73 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
                 return;
             }
 
-            window.addEventListener('load', startLoading, {once: true});
+            window.addEventListener('load', startLoading, {once: true, signal: this.$eventsController.signal});
+        },
+
+        loadNearViewport: function () {
+            if (!this.$Container || !this.getAttribute('inlinevideo') || this.Video || this.$stopWatching) {
+                return;
+            }
+
+            this.watchViewport(preloadDistance, (nearby) => {
+                if (!nearby || this.Video) {
+                    return;
+                }
+
+                this.$stopWatching();
+                this.Video = this.createVideoElement();
+
+                if (!this.Video || !Number(this.getAttribute('playifinview'))) {
+                    return;
+                }
+
+                // Preloading may start offscreen. Playback must wait for actual visibility.
+                this.watchViewport(0, (visible) => {
+                    if (!visible) {
+                        this.Video.pause();
+                    } else if (Number(this.getAttribute('autoplay')) === 1) {
+                        this.playVideo();
+                    }
+                });
+            });
+        },
+
+        watchViewport: function (margin, onChange) {
+            const container = this.$Container;
+
+            if (typeof IntersectionObserver === 'function') {
+                const observer = new IntersectionObserver((entries) => {
+                    if (!this.$eventsController.signal.aborted) {
+                        onChange(entries[entries.length - 1].isIntersecting);
+                    }
+                }, {rootMargin: margin + 'px 0px'});
+
+                this.$stopWatching = () => observer.disconnect();
+                observer.observe(container);
+                return;
+            }
+
+            const controller = new AbortController();
+            let previous;
+            const check = () => {
+                const rect = container.getBoundingClientRect();
+                const visible = rect.top <= window.innerHeight + margin && rect.bottom >= -margin;
+
+                if (visible !== previous) {
+                    previous = visible;
+                    onChange(visible);
+                }
+            };
+
+            this.$stopWatching = () => controller.abort();
+            for (const event of ['scroll', 'resize', 'pageshow']) {
+                window.addEventListener(event, check, {signal: controller.signal, passive: true});
+            }
+            check();
         },
 
         createVideoElement: function () {
-            const container = this.getElm().querySelector('.quiqqer-presentationBricks-backgroundVideo-videoContainer');
+            const container = this.$Container;
             const placeholderWrapper = container?.querySelector('[data-name="video-poster-wrapper"]');
             const placeholder = container?.querySelector('[data-name="video-poster"]');
             const src = this.getAttribute('inlinevideo');
@@ -112,13 +197,15 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
                 return false;
             }
 
+            const nearViewport = Number(this.getAttribute('loadnearviewport')) === 1;
+            const autoplay = Number(this.getAttribute('autoplay')) === 1;
             const Video = document.createElement('video');
             const placeholderRect = placeholder?.getBoundingClientRect();
             const placeholderWidth = placeholder?.getAttribute('width') || Math.round(placeholderRect?.width || 0);
             const placeholderHeight = placeholder?.getAttribute('height') || Math.round(placeholderRect?.height || 0);
 
             Video.setAttribute('data-name', 'video-element');
-            Video.setAttribute('preload', 'none');
+            Video.preload = nearViewport && autoplay ? 'auto' : 'none';
 
             if (placeholderWidth) {
                 Video.setAttribute('width', String(placeholderWidth));
@@ -128,7 +215,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
                 Video.setAttribute('height', String(placeholderHeight));
             }
 
-            if (parseInt(this.getAttribute('autoplay'), 10) === 1) {
+            if (autoplay && !(nearViewport && Number(this.getAttribute('playifinview')))) {
                 Video.setAttribute('autoplay', '');
                 Video.autoplay = true;
             }
@@ -225,6 +312,10 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
 
 
             require(['package/quiqqer/presentation-bricks/bin/Controls/VideoInPopup'], function (VideoPopup) {
+                if (self.$eventsController.signal.aborted) {
+                    return;
+                }
+
                 var Popup = new VideoPopup({
                     video : self.getAttribute('video'),
                     poster: self.getAttribute('poster'),
@@ -237,6 +328,14 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
 
                 Popup.openPopup();
             });
+        },
+
+        playVideo: function () {
+            if (this.Video.paused && !this.Video.error) {
+                this.Video.play().catch(() => {
+                    // Autoplay may be blocked or interrupted by scrolling out of view.
+                });
+            }
         },
 
         /**
@@ -275,11 +374,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
              */
             const handleVideoState = (offset = 100) => {
                 if (elementInView(this.Video, offset)) {
-                    if (this.Video.paused) {
-                        this.Video.play().catch(() => {
-                            // Autoplay may be blocked or interrupted by scrolling out of view.
-                        });
-                    }
+                    this.playVideo();
                 } else {
                     this.Video.pause();
                 }
@@ -300,7 +395,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
                 //first set throttle timer to true so the function doesn't run
                 throttleTimer = true;
 
-                setTimeout(() => {
+                this.$playTimer = setTimeout(() => {
                     //call the callback function in the setTimeout and set the throttle timer to false after the indicated time has passed
                     callback();
                     throttleTimer = false;
@@ -311,10 +406,10 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
                 throttle(function () {
                     handleVideoState(100);
                 }, 250);
-            });
+            }, {signal: this.$eventsController.signal});
 
             // on load
-            setTimeout(() => {
+            this.$initialPlayTimer = setTimeout(() => {
                 handleVideoState(100);
             }, 250);
         }

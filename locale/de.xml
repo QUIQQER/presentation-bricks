@@ -629,13 +629,16 @@
 <de><![CDATA[Ladeverhalten des Videos]]></de>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.desc" context="administration" html="true">
-<de><![CDATA[Standardmäßig wird das Video erst nach dem vollständigen Laden der Seite aufgebaut. Dafür sollte ein Poster gesetzt sein. Ohne Poster wird das Video weiterhin direkt geladen.]]></de>
+<de><![CDATA[Für Videos weiter unten auf der Seite empfiehlt sich das Laden bei Annäherung. Für einen automatischen Start erst im sichtbaren Bereich aktivieren Sie in diesem Modus beide Wiedergabeoptionen „Automatisches Abspielen“ und „Abspielen, wenn im sichtbaren Bereich“. Beim Laden nach vollständigem Seitenaufbau ist ein Poster erforderlich, sonst wird das Video sofort geladen.]]></de>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.immediate" context="administration">
 <de><![CDATA[Sofort laden]]></de>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.afterWindowLoad" context="administration">
 <de><![CDATA[Erst nach vollständigem Seitenaufbau laden]]></de>
+        </locale>
+        <locale name="control.backgroundVideo.lazyLoadMode.nearViewport" context="administration">
+<de><![CDATA[Bei Annäherung an den sichtbaren Bereich laden]]></de>
         </locale>
         <locale name="control.backgroundVideo.autoplay" context="administration">
 <de><![CDATA[Automatisches Abspielen]]></de>

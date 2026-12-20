@@ -1042,6 +1042,10 @@
                         <locale group="quiqqer/presentation-bricks"
                                 var="control.backgroundVideo.lazyLoadMode.afterWindowLoad"/>
                     </option>
+                    <option value="nearViewport">
+                        <locale group="quiqqer/presentation-bricks"
+                                var="control.backgroundVideo.lazyLoadMode.nearViewport"/>
+                    </option>
                 </setting>
                 <setting name="backgroundColor" type="color"
                          data-qui-options-references="1" data-qui-options-dark="1"

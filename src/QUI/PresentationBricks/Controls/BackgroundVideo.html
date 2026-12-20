@@ -13,8 +13,8 @@
         --qui-backgroundVideo-videoHeight: {$this->getAttribute('height')};
         {/if}
         ">
-    <div class="quiqqer-presentationBricks-backgroundVideo-videoContainer">
-        {if $delayVideoLoad}
+    <div class="quiqqer-presentationBricks-backgroundVideo-videoContainer" data-name="video-container">
+        {if $delayVideoLoad || ($loadNearViewport && $posterImage)}
             <div data-name="video-poster-wrapper">
                 {if $imageLoading == 'eager'}
                     {image image=$posterImage class="quiqqer-presentationBricks-backgroundVideo-poster" data-name="video-poster" alt="" loading="eager" fetchpriority="high"}
@@ -22,6 +22,11 @@
                     {image image=$posterImage class="quiqqer-presentationBricks-backgroundVideo-poster" data-name="video-poster" alt="" loading="lazy"}
                 {/if}
             </div>
+        {elseif $loadNearViewport}
+            {if !$this->getAttribute('height') && $inlineVideoUrl}
+                <div data-name="video-poster-wrapper" class="quiqqer-presentationBricks-backgroundVideo-placeholder"
+                     aria-hidden="true"></div>
+            {/if}
         {else}
             <video data-name="video-element"
                    {if $autoplay}autoplay=""{/if} {if $loop}loop=""{/if} {if $muted}muted=""{/if} {if $playsinline}playsinline=""{/if}

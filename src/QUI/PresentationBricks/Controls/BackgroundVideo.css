@@ -23,6 +23,11 @@
     height: 100%;
 }
 
+.quiqqer-presentationBricks-backgroundVideo-placeholder {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+}
+
 .quiqqer-presentationBricks-backgroundVideo-overlay {
     position: absolute;
     inset: 0;

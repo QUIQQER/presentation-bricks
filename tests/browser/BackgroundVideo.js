@@ -21,10 +21,17 @@
         }
     }
 
+    // Let layout and the visibility observers process each position before checking it.
+    async function moveTo(element, top) {
+        element.style.top = top;
+        window.dispatchEvent(new Event('scroll'));
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
+
     const root = document.createElement('div');
     root.className = 'quiqqer-presentationBricks-backgroundVideo';
     root.style.width = '320px';
-    root.innerHTML = '<div class="quiqqer-presentationBricks-backgroundVideo-videoContainer">' +
+    root.innerHTML = '<div class="quiqqer-presentationBricks-backgroundVideo-videoContainer" data-name="video-container">' +
         '<div data-name="video-poster-wrapper"><picture>' +
         '<img data-name="video-poster" class="quiqqer-presentationBricks-backgroundVideo-poster" ' +
         'width="320" height="180" alt=""></picture></div></div>' +
@@ -49,6 +56,54 @@
 
     try {
         await image.decode();
+        context.fillStyle = 'blue';
+        timer = setInterval(() => context.fillRect(0, 0, canvas.width, canvas.height), 40);
+
+        for (const autoplay of [0, 1]) {
+            const section = root.cloneNode(true);
+            section.style.position = 'fixed';
+            section.style.top = 'calc(100vh + 500px)';
+            document.body.append(section);
+            const nearby = new BackgroundVideo({
+                loadnearviewport: 1,
+                autoplay,
+                playifinview: 1,
+                inlinevideo: 'data:video/mp4,invalid'
+            });
+
+            try {
+                nearby.imports(section);
+                await moveTo(section, 'calc(100vh + 400px)');
+                check(!section.querySelector('video'), 'Distant video has a source before approaching');
+
+                await moveTo(section, 'calc(100vh + 200px)');
+                await waitFor(() => nearby.Video, 'Preloading did not start near the viewport');
+                const player = nearby.Video;
+                check(!player.autoplay && player.paused, 'Native autoplay enabled during preloading');
+                player.srcObject = stream;
+                await moveTo(section, '0px');
+                if (autoplay) {
+                    await waitFor(() => !player.paused && getComputedStyle(player).opacity === '1',
+                        'Visible video did not display a frame');
+                } else {
+                    check(player.paused, 'Visibility overrode disabled autoplay');
+                }
+
+                await moveTo(section, 'calc(100vh + 500px)');
+                await waitFor(() => player.paused, 'Offscreen video did not pause');
+                await moveTo(section, '0px');
+                if (autoplay) {
+                    await waitFor(() => !player.paused, 'Video did not resume');
+                } else {
+                    check(player.paused, 'Re-entry overrode disabled autoplay');
+                }
+                check(nearby.Video === player && section.querySelectorAll('video').length === 1,
+                    'Re-entry reinitialized the video');
+            } finally {
+                nearby.destroy();
+            }
+        }
+
         const height = root.clientHeight;
         control.imports(root);
         await waitFor(() => control.Video, 'Delayed video was not created');
@@ -58,8 +113,6 @@
         check(getComputedStyle(video).opacity === '0', 'Video covers the preview before playback');
 
         video.srcObject = stream;
-        context.fillStyle = 'blue';
-        timer = setInterval(() => context.fillRect(0, 0, canvas.width, canvas.height), 40);
         await video.play();
         await waitFor(() => getComputedStyle(video).opacity === '1', 'Video did not appear during playback');
         check(video.clientHeight === height && root.clientHeight === height, 'Playback changed the layout');

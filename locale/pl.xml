@@ -621,13 +621,16 @@
 <pl><![CDATA[Ładowanie wideo]]></pl>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.desc" context="administration" html="true">
-<pl><![CDATA[Domyślnie wideo jest przygotowywane dopiero po pełnym załadowaniu strony. W tym celu należy ustawić obraz podglądu. Bez obrazu podglądu wideo nadal ładuje się od razu.]]></pl>
+<pl><![CDATA[W przypadku filmów umieszczonych niżej na stronie wybierz ładowanie w pobliżu widocznego obszaru. W tym trybie włącz automatyczne odtwarzanie i odtwarzanie w widocznym obszarze, aby film uruchamiał się dopiero po pojawieniu się na ekranie. Ładowanie po załadowaniu strony wymaga obrazu podglądu. Bez niego ten tryb ładuje film od razu.]]></pl>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.immediate" context="administration">
 <pl><![CDATA[Ładuj natychmiast]]></pl>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.afterWindowLoad" context="administration">
 <pl><![CDATA[Ładuj po pełnym załadowaniu strony]]></pl>
+        </locale>
+        <locale name="control.backgroundVideo.lazyLoadMode.nearViewport" context="administration">
+<pl><![CDATA[Ładuj w pobliżu widocznego obszaru]]></pl>
         </locale>
         <locale name="control.backgroundVideo.autoplay" context="administration">
 <pl><![CDATA[Automatyczne odtwarzanie]]></pl>

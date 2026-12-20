@@ -621,13 +621,16 @@
 <es><![CDATA[Carga del vídeo]]></es>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.desc" context="administration" html="true">
-<es><![CDATA[De forma predeterminada, el vídeo se prepara después de que la página se haya cargado por completo. Para ello debe definirse una imagen de portada. Si no hay imagen de portada, el vídeo sigue cargándose de inmediato.]]></es>
+<es><![CDATA[Para los vídeos situados más abajo en la página, elija la carga al acercarse al área visible. En este modo, active la reproducción automática y la reproducción en el área visible para iniciar el vídeo solo cuando esté a la vista. La carga tras completar la página requiere una imagen de portada. Sin ella, este modo carga el vídeo de inmediato.]]></es>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.immediate" context="administration">
 <es><![CDATA[Cargar de inmediato]]></es>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.afterWindowLoad" context="administration">
 <es><![CDATA[Cargar tras completar la carga de la página]]></es>
+        </locale>
+        <locale name="control.backgroundVideo.lazyLoadMode.nearViewport" context="administration">
+<es><![CDATA[Cargar al acercarse al área visible]]></es>
         </locale>
         <locale name="control.backgroundVideo.autoplay" context="administration">
 <es><![CDATA[Reproducción automática]]></es>

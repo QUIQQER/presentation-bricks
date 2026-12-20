@@ -115,6 +115,28 @@ class BackgroundVideoTest extends TestCase
         $this->assertSame('eager', $Control->normalizeImageLoadingForTest(null));
     }
 
+    public function testNearViewportDefersTheSourceEvenWithoutAPoster(): void
+    {
+        $control = new class (['poster' => '', 'openVideoInPopup' => '']) extends BackgroundVideo {
+            protected function resolveMediaUrl(string $url): string
+            {
+                return '/media/test.mp4';
+            }
+        };
+
+        $control->setAttribute('lazyLoadMode', 'nearViewport');
+        $html = $control->getBody();
+        $this->assertStringNotContainsString('<video', $html);
+        $this->assertSame('/media/test.mp4', $control->getAttribute('data-qui-options-inlinevideo'));
+        $this->assertSame(1, $control->getAttribute('data-qui-options-loadnearviewport'));
+
+        foreach (['immediate', 'afterWindowLoad'] as $mode) {
+            $control->setAttribute('lazyLoadMode', $mode);
+            $this->assertStringContainsString('src="/media/test.mp4"', $control->getBody());
+            $this->assertSame(0, $control->getAttribute('data-qui-options-loadnearviewport'));
+        }
+    }
+
     public function testRendersBody(): void
     {
         $control = new BackgroundVideo([
