@@ -24,7 +24,9 @@
     // Let layout and the visibility observers process each position before checking it.
     async function moveTo(element, top) {
         element.style.top = top;
-        window.dispatchEvent(new Event('scroll'));
+        if (typeof IntersectionObserver !== 'function') {
+            window.dispatchEvent(new Event('scroll'));
+        }
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }
 
@@ -59,34 +61,52 @@
         context.fillStyle = 'blue';
         timer = setInterval(() => context.fillRect(0, 0, canvas.width, canvas.height), 40);
 
-        for (const autoplay of [0, 1]) {
+        async function checkPlayback(mode, autoplay) {
             const section = root.cloneNode(true);
             section.style.position = 'fixed';
             section.style.top = 'calc(100vh + 500px)';
+            if (mode === 'immediate') {
+                const video = document.createElement('video');
+                video.muted = true;
+                video.playsInline = true;
+                section.querySelector('[data-name="video-poster-wrapper"]').replaceWith(video);
+            }
             document.body.append(section);
-            const nearby = new BackgroundVideo({
-                loadnearviewport: 1,
+            const instance = new BackgroundVideo({
+                loadnearviewport: Number(mode === 'nearViewport'),
+                delayvideoload: Number(mode === 'afterWindowLoad'),
+                delayvideoloaddelay: 0,
                 autoplay,
                 playifinview: 1,
                 inlinevideo: 'data:video/mp4,invalid'
             });
 
             try {
-                nearby.imports(section);
+                instance.imports(section);
                 await moveTo(section, 'calc(100vh + 400px)');
-                check(!section.querySelector('video'), 'Distant video has a source before approaching');
+                if (mode === 'nearViewport') {
+                    check(!section.querySelector('video'), 'Distant video has a source before approaching');
+                    await moveTo(section, 'calc(100vh + 200px)');
+                }
 
-                await moveTo(section, 'calc(100vh + 200px)');
-                await waitFor(() => nearby.Video, 'Preloading did not start near the viewport');
-                const player = nearby.Video;
-                check(!player.autoplay && player.paused, 'Native autoplay enabled during preloading');
+                await waitFor(() => instance.Video, 'Video was not created');
+                const player = instance.Video;
+                check(!player.autoplay && player.paused, 'Native autoplay enabled offscreen');
                 player.srcObject = stream;
+                await moveTo(section, 'calc(100vh - 50px)');
+                if (mode !== 'nearViewport' || !autoplay) {
+                    check(player.paused, 'Playback started too early');
+                } else {
+                    await waitFor(() => !player.paused, 'Playback did not start on entering the viewport');
+                }
                 await moveTo(section, '0px');
                 if (autoplay) {
-                    await waitFor(() => !player.paused && getComputedStyle(player).opacity === '1',
+                    await waitFor(() => !player.paused && player.readyState >= player.HAVE_CURRENT_DATA &&
+                        getComputedStyle(player).opacity === '1',
                         'Visible video did not display a frame');
                 } else {
                     check(player.paused, 'Visibility overrode disabled autoplay');
+                    await player.play();
                 }
 
                 await moveTo(section, 'calc(100vh + 500px)');
@@ -97,11 +117,19 @@
                 } else {
                     check(player.paused, 'Re-entry overrode disabled autoplay');
                 }
-                check(nearby.Video === player && section.querySelectorAll('video').length === 1,
+                check(instance.Video === player && section.querySelectorAll('video').length === 1,
                     'Re-entry reinitialized the video');
+            } catch (error) {
+                throw new Error(mode + ' (autoplay=' + autoplay + '): ' + error.message);
             } finally {
-                nearby.destroy();
+                instance.destroy();
+                section.remove();
             }
+        }
+
+        for (const mode of ['immediate', 'afterWindowLoad', 'nearViewport']) {
+            await checkPlayback(mode, 0);
+            await checkPlayback(mode, 1);
         }
 
         const height = root.clientHeight;
