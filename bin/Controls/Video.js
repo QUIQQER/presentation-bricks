@@ -33,6 +33,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
             loop               : 1,
             muted              : 1,
             openinpopup        : 0,
+            playbackbutton     : 'auto',
             playsinline        : 1,
             playifinview       : true,
             poster             : '',
@@ -82,7 +83,6 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
                 signal: this.$eventsController.signal
             });
 
-            this.$autoStart = Number(this.getAttribute('autoplay')) === 1;
             if (Number(this.getAttribute('loadnearviewport')) === 1 && !this.Video) {
                 this.$stopLoading = VideoUtils.loadNearViewport(this.$Container, () => this.ensureVideo());
                 return;
@@ -107,9 +107,13 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
                 return;
             }
 
+            if (this.Video && !this.Video.paused && !this.Video.ended) {
+                this.Video.pause();
+                return;
+            }
+
             // A click can precede both the load timer and the first observer entry.
-            this.$autoStart = false;
-            this.ensureVideo();
+            this.ensureVideo(true);
             if (this.Video) {
                 this.playVideo(true);
             }
@@ -130,7 +134,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
             window.addEventListener('load', startLoading, {once: true, signal: this.$eventsController.signal});
         },
 
-        ensureVideo: function () {
+        ensureVideo: function (manual = false) {
             if (this.Video || this.$eventsController.signal.aborted) {
                 return;
             }
@@ -143,7 +147,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
             this.$stopLoading?.();
             clearTimeout(this.$loadTimer);
             this.Video = this.createVideoElement();
-            this.initDelayedVideoFeatures();
+            this.initDelayedVideoFeatures(manual);
         },
 
         createVideoElement: function () {
@@ -152,18 +156,28 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
             );
         },
 
-        initDelayedVideoFeatures: function () {
+        initDelayedVideoFeatures: function (manual = false) {
             if (!this.Video) {
                 return;
             }
 
-            // Coordinate autoplay with visibility, the popup and rejected play requests.
-            this.Video.autoplay = false;
+            const autoplay = Number(this.getAttribute('autoplay')) === 1;
+            const popup = Number(this.getAttribute('openinpopup')) === 1;
+            const buttonMode = this.getAttribute('playbackbutton');
+            this.$setVisible = VideoUtils.setupPlayback(this.Video, {
+                autoplay,
+                buttonMode,
+                inlineButton: popup ? null : this.$Container.querySelector('[data-name="start-video"]'),
+                preview: popup && !!this.$startButton,
+                manualStart: manual,
+                play: fromButton => this.playVideo(fromButton, false),
+                signal: this.$eventsController.signal
+            });
             this.Video.addEventListener('error', () => {
                 this.Video.controls = false;
             }, {signal: this.$eventsController.signal});
 
-            if (!this.$autoStart && !this.$startButton) {
+            if (!autoplay && !this.$startButton && buttonMode !== 'always') {
                 this.showControls(true);
             }
 
@@ -186,33 +200,20 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
         },
 
         updatePlayback: function () {
-            if (!this.Video || this.$eventsController.signal.aborted) {
-                return;
-            }
-
-            if (this.isOpen || !this.$inView) {
-                // A video already paused by the user or ended must stay paused on return.
-                if (!this.Video.paused && !this.Video.ended) {
-                    this.$autoStart = Number(this.getAttribute('autoplay')) === 1;
-                    this.Video.pause();
-                }
-                return;
-            }
-
-            if (this.$autoStart && !this.Video.ended) {
-                this.playVideo(false);
-            }
+            this.$setVisible?.(!this.isOpen && this.$inView);
         },
 
-        playVideo: function (manual) {
-            this.$autoStart = false;
+        playVideo: function (manual, useControls = manual) {
             if (manual && Number(this.getAttribute('playifinview'))) {
                 this.watchPlayback(true);
             }
 
             this.Video.play().then(() => {
-                if (manual && !this.$eventsController.signal.aborted) {
+                if (useControls && !this.$eventsController.signal.aborted) {
                     this.showControls(false);
+                    if (this.$startButton?.contains(document.activeElement)) {
+                        this.Video.focus({preventScroll: true});
+                    }
                     this.$startButton?.remove();
                     this.$startButton = null;
                 }

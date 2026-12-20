@@ -32,6 +32,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
             loop               : 1,
             muted              : 1,
             openinpopup        : true,
+            playbackbutton     : 'auto',
             playsinline        : 1,
             playifinview       : true,
             poster             : '',
@@ -73,7 +74,9 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
             VideoUtils.preparePoster(this.$Container?.querySelector('[data-name="video-poster"]'), this.getAttribute('poster'));
 
             // For compatibility reasons, the CSS class 'openVideoInPopupBtn' is also checked here.
-            const buttons = Elm.querySelectorAll('.openVideoInPopupBtn, [data-js="openVideoInPopup"], [data-name="open-video-popup"]');
+            const buttons = Elm.querySelectorAll(
+                '.openVideoInPopupBtn, [data-js="openVideoInPopup"], [data-js="openVideoInPopupBtn"], [data-name="open-video-popup"]'
+            );
 
             if (parseInt(this.getAttribute('openinpopup'), 10) === 1 && buttons.length > 0) {
                 let i   = 0,
@@ -138,40 +141,52 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
                 return;
             }
 
+            this.$setVisible = VideoUtils.setupPlayback(this.Video, {
+                autoplay: Number(this.getAttribute('autoplay')) === 1,
+                buttonMode: this.getAttribute('playbackbutton'),
+                preview: Number(this.getAttribute('openinpopup')) === 1,
+                play: fromButton => this.playVideo(fromButton),
+                signal: this.$eventsController.signal
+            });
             if (Number(this.getAttribute('playifinview'))) {
                 this.initPlayIfInView();
+            } else {
+                this.$inView = true;
+                this.$setVisible(!this.isOpen);
             }
         },
 
         openVideoInPopup: function () {
-            const self = this;
-
             if (this.isOpen) {
                 return;
             }
             this.isOpen = true;
+            this.$setVisible?.(false);
 
+            const onClose = () => {
+                this.isOpen = false;
+                this.$setVisible?.(this.$inView);
+            };
 
-            require(['package/quiqqer/presentation-bricks/bin/Controls/VideoInPopup'], function (VideoPopup) {
-                if (self.$eventsController.signal.aborted) {
+            require(['package/quiqqer/presentation-bricks/bin/Controls/VideoInPopup'], VideoPopup => {
+                if (this.$eventsController.signal.aborted) {
                     return;
                 }
 
-                var Popup = new VideoPopup({
-                    video : self.getAttribute('video'),
-                    poster: self.getAttribute('poster'),
-                    events: {
-                        onCloseVideo: function () {
-                            self.isOpen = false;
-                        }
-                    }
+                const Popup = new VideoPopup({
+                    video : this.getAttribute('video'),
+                    poster: this.getAttribute('poster'),
+                    events: {onCloseVideo: onClose}
                 });
 
                 Popup.openPopup();
-            });
+            }, onClose);
         },
 
-        playVideo: function () {
+        playVideo: function (manual = false) {
+            if (manual && Number(this.getAttribute('playifinview'))) {
+                this.initPlayIfInView(true);
+            }
             if (this.Video.paused && !this.Video.error) {
                 this.Video.play().catch(() => {
                     // Autoplay may be blocked or interrupted by scrolling out of view.
@@ -182,24 +197,19 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
         /**
          * Init play if in view function
          */
-        initPlayIfInView: function () {
-            if (this.playIfInViewInitialized || !this.Video) {
+        initPlayIfInView: function (manual = false) {
+            if ((!manual && this.playIfInViewInitialized) || !this.Video) {
                 return;
             }
 
             this.playIfInViewInitialized = true;
+            this.$stopWatching?.();
 
-            // Older cached markup may still enable native autoplay.
-            this.Video.autoplay = false;
-
-            // Preserve the 100px inset of the two original loading modes.
-            const margin = Number(this.getAttribute('loadnearviewport')) === 1 ? 0 : -100;
+            // An explicit start must work even inside the original 100px inset.
+            const margin = manual || Number(this.getAttribute('loadnearviewport')) === 1 ? 0 : -100;
             this.$stopWatching = VideoUtils.watchViewport(this.$Container, margin, visible => {
-                if (!visible) {
-                    this.Video.pause();
-                } else if (Number(this.getAttribute('autoplay')) === 1) {
-                    this.playVideo();
-                }
+                this.$inView = visible;
+                this.$setVisible(visible && !this.isOpen);
             });
         }
     });

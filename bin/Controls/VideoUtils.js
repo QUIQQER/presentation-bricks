@@ -1,5 +1,10 @@
-define('package/quiqqer/presentation-bricks/bin/Controls/VideoUtils', [], function () {
+define('package/quiqqer/presentation-bricks/bin/Controls/VideoUtils', [
+    'Locale',
+    'css!package/quiqqer/presentation-bricks/bin/Controls/VideoPlayback.css'
+], function (QUILocale) {
     "use strict";
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function preparePoster(image, poster) {
         if (!image || !poster) {
@@ -61,7 +66,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/VideoUtils', [], functi
         const placeholderHeight = placeholder?.getAttribute('height') || Math.round(placeholderRect?.height || 0);
 
         Video.setAttribute('data-name', 'video-element');
-        Video.preload = nearViewport && autoplay ? 'auto' : 'none';
+        Video.preload = nearViewport && autoplay && !reducedMotion.matches ? 'auto' : 'none';
 
         if (placeholderWidth) {
             Video.setAttribute('width', String(placeholderWidth));
@@ -69,11 +74,6 @@ define('package/quiqqer/presentation-bricks/bin/Controls/VideoUtils', [], functi
 
         if (placeholderHeight) {
             Video.setAttribute('height', String(placeholderHeight));
-        }
-
-        if (autoplay && !Number(options.playifinview)) {
-            Video.setAttribute('autoplay', '');
-            Video.autoplay = true;
         }
 
         if (parseInt(options.loop, 10) === 1) {
@@ -108,6 +108,90 @@ define('package/quiqqer/presentation-bricks/bin/Controls/VideoUtils', [], functi
         container.appendChild(Video);
 
         return Video;
+    }
+
+    function syncPlaybackButton(video, button, signal, preview = false) {
+        const icon = button.querySelector('[aria-hidden="true"]');
+        const prefix = preview ? 'control.video.preview.' : 'control.video.';
+        const update = () => {
+            const action = video.paused || video.ended ? 'play' : 'pause';
+            const label = QUILocale.get('quiqqer/presentation-bricks', prefix + action);
+            button.setAttribute('aria-label', label);
+            button.title = label;
+            if (icon) {
+                const suffix = button.dataset.name === 'start-video' ? '-circle' : '';
+                icon.classList.toggle('fa-play' + suffix, action === 'play');
+                icon.classList.toggle('fa-pause' + suffix, action === 'pause');
+            }
+        };
+        for (const event of ['play', 'pause', 'ended', 'error']) {
+            video.addEventListener(event, update, {signal});
+        }
+        update();
+    }
+
+    function addPlaybackButton(video, play, signal, preview) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-dark btn-icon btn-rounded quiqqer-presentationBricks-video-playback';
+        button.dataset.name = 'toggle-playback';
+        const icon = document.createElement('span');
+        icon.className = 'fa';
+        icon.setAttribute('aria-hidden', 'true');
+        button.append(icon);
+        syncPlaybackButton(video, button, signal, preview);
+        button.hidden = !!video.error;
+        video.addEventListener('error', () => button.hidden = true, {signal});
+        button.addEventListener('click', () => {
+            if (video.paused) {
+                play();
+            } else {
+                video.pause();
+            }
+        }, {signal});
+        signal.addEventListener('abort', () => button.remove(), {once: true});
+        video.after(button);
+    }
+
+    function setupPlayback(video, {autoplay, manualStart = false, play, signal, buttonMode, inlineButton, preview}) {
+        // Never start before checking the motion preference, even with cached markup.
+        video.autoplay = false;
+        let resume = autoplay && !manualStart && !reducedMotion.matches;
+        if (inlineButton) {
+            syncPlaybackButton(video, inlineButton, signal);
+        } else if (buttonMode === 'always' || (buttonMode !== 'hidden' && autoplay)) {
+            addPlaybackButton(video, () => {
+                resume = false;
+                play(true);
+            }, signal, preview);
+        }
+        if (autoplay) {
+            reducedMotion.addEventListener('change', event => {
+                if (event.matches) {
+                    resume = false;
+                    video.pause();
+                }
+            }, {signal});
+        }
+        if (reducedMotion.matches) {
+            video.pause();
+        }
+
+        return visible => {
+            if (signal.aborted) {
+                return;
+            }
+            if (!visible) {
+                // Only resume playback interrupted by scrolling or a popup.
+                if (!video.paused && !video.ended) {
+                    resume = autoplay && !reducedMotion.matches;
+                    video.pause();
+                }
+            } else if (resume && !video.ended) {
+                resume = false;
+                play(false);
+            }
+        };
     }
 
     // Always report the initial state asynchronously, including in the fallback.
@@ -159,5 +243,5 @@ define('package/quiqqer/presentation-bricks/bin/Controls/VideoUtils', [], functi
         return stop;
     }
 
-    return {preparePoster, createVideoElement, watchViewport, loadNearViewport};
+    return {preparePoster, createVideoElement, setupPlayback, watchViewport, loadNearViewport};
 });

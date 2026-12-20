@@ -29,7 +29,6 @@
             {/if}
         {else}
             <video data-name="video-element"
-                   {if $autoplay && !$this->getAttribute('playIfInView')}autoplay=""{/if}
                    {if $loop}loop=""{/if} {if $muted}muted=""{/if} {if $playsinline}playsinline=""{/if}
                    preload="none"
                    src="{$inlineVideoUrl}"
@@ -49,12 +48,13 @@
 
                 {if $this->getAttribute('openVideoInPopup') === 'clickOnDefaultButton'}
                     <div class="quiqqer-presentationBricks-backgroundVideo-content-defaultBtnContainer">
-                        <button class="button openVideoInPopupBtn"
+                        <button type="button" class="button openVideoInPopupBtn"
                                 data-js="openVideoInPopup"
                                 data-name="open-video-popup"
-                                title="{locale group='quiqqer/presentation-bricks' var='control.video.btn.title'}"
+                                aria-haspopup="dialog"
+                                title="{locale group='quiqqer/presentation-bricks' var=$popupLabel}"
                         >
-                            {locale group='quiqqer/presentation-bricks' var='control.backgroundVideo.btnText'}
+                            {locale group='quiqqer/presentation-bricks' var=$popupLabel}
                             <span class="fa fa-play" aria-hidden="true"></span>
                         </button>
                     </div>

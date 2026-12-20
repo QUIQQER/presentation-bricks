@@ -25,7 +25,6 @@
         <div data-name="video-poster-wrapper" class="quiqqer-presentationBricks-video-placeholder" aria-hidden="true"></div>
     {else}
         <video data-name="video-element"
-               {if $autoplay && !$this->getAttribute('playIfInView')}autoplay=""{/if}
                {if $loop}loop=""{/if} {if $muted}muted=""{/if} {if $playsinline}playsinline=""{/if}
                preload="none"
                src="{$inlineVideoUrl}"

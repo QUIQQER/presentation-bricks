@@ -773,6 +773,21 @@
         <locale name="control.video.playIfInView.desc" context="administration">
 <de><![CDATA[Das Video wird nur abgespielt, wenn es im sichtbaren Bereich ist, ansonsten wird das Video pausiert, z.B. wenn der Benutzer weiter auf der Seite scrollt.]]></de>
         </locale>
+        <locale name="control.video.playbackButton" context="administration">
+<de><![CDATA[Kleiner Play-/Pause-Button]]></de>
+        </locale>
+        <locale name="control.video.playbackButton.auto" context="administration">
+<de><![CDATA[Automatisch (empfohlen)]]></de>
+        </locale>
+        <locale name="control.video.playbackButton.always" context="administration">
+<de><![CDATA[Immer anzeigen]]></de>
+        </locale>
+        <locale name="control.video.playbackButton.hidden" context="administration">
+<de><![CDATA[Ausblenden]]></de>
+        </locale>
+        <locale name="control.video.playbackButton.desc" context="administration">
+<de><![CDATA[Automatisch zeigt den Button unten rechts bei Autoplay. „Immer anzeigen“ erlaubt auch einen manuellen Start ohne Autoplay. Der große Inline-Button und die Browsersteuerung haben Vorrang. Beim Ausblenden kann die Pausefunktion für die Vorschau entfallen.]]></de>
+        </locale>
         <locale name="control.video.autoplay" context="administration">
 <de><![CDATA[Automatisches Abspielen]]></de>
         </locale>
@@ -1115,6 +1130,21 @@
     </groups>
 
     <groups name="quiqqer/presentation-bricks" datatype="js">
+        <locale name="control.video.preview.pause" context="frontend">
+<de><![CDATA[Vorschau pausieren]]></de>
+        </locale>
+        <locale name="control.video.preview.play" context="frontend">
+<de><![CDATA[Vorschau abspielen]]></de>
+        </locale>
+        <locale name="control.video.pause" context="frontend">
+<de><![CDATA[Video pausieren]]></de>
+        </locale>
+        <locale name="control.video.play" context="frontend">
+<de><![CDATA[Video abspielen]]></de>
+        </locale>
+        <locale name="control.video.dialog" context="frontend">
+<de><![CDATA[Videoplayer]]></de>
+        </locale>
         <locale name="CountUpBasicSettings.entries.button.text" context="administration">
 <de><![CDATA[Eintrag hinzufügen]]></de>
         </locale>
@@ -1456,6 +1486,12 @@
         </locale>
         <locale name="control.backgroundVideo.btnText">
 <de><![CDATA[Video anschauen]]></de>
+        </locale>
+        <locale name="control.video.btn.full">
+<de><![CDATA[Ganzes Video ansehen]]></de>
+        </locale>
+        <locale name="control.video.btn.player">
+<de><![CDATA[Videoplayer öffnen]]></de>
         </locale>
         <locale name="control.video.btn.title">
 <de><![CDATA[Video abspielen]]></de>

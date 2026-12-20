@@ -137,7 +137,7 @@ class BackgroundVideoTest extends TestCase
         }
     }
 
-    public function testImmediateVideoOnlyUsesNativeAutoplayWithoutVisibilityControl(): void
+    public function testAutoplayWaitsForMotionPreferenceEvenWithoutVisibilityControl(): void
     {
         $control = new BackgroundVideo([
             'lazyLoadMode' => 'immediate',
@@ -151,7 +151,8 @@ class BackgroundVideoTest extends TestCase
         $this->assertSame(1, $control->getAttribute('data-qui-options-autoplay'));
 
         $control->setAttribute('playIfInView', false);
-        $this->assertStringContainsString('autoplay=""', $control->getBody());
+        $this->assertStringNotContainsString('autoplay=""', $control->getBody());
+        $this->assertSame(1, $control->getAttribute('data-qui-options-autoplay'));
 
         $control->setAttribute('autoplay', false);
         $this->assertStringNotContainsString('autoplay=""', $control->getBody());

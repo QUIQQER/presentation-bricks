@@ -1062,6 +1062,22 @@
                                 var="control.backgroundVideo.autoplay.desc"/>
                     </description>
                 </setting>
+                <setting name="playbackButton" type="select">
+                    <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton"/>
+                    <description>
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.desc"/>
+                    </description>
+                    <option value="auto">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.auto"/>
+                    </option>
+                    <option value="always">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.always"/>
+                    </option>
+                    <option value="hidden">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.hidden"/>
+                    </option>
+                    <defaultValue>auto</defaultValue>
+                </setting>
                 <setting name="muted" type="checkbox">
                     <locale group="quiqqer/presentation-bricks"
                             var="control.backgroundVideo.muted"/>
@@ -1260,6 +1276,22 @@
                         <locale group="quiqqer/presentation-bricks"
                                 var="control.video.autoplay.desc"/>
                     </description>
+                </setting>
+                <setting name="playbackButton" type="select">
+                    <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton"/>
+                    <description>
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.desc"/>
+                    </description>
+                    <option value="auto">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.auto"/>
+                    </option>
+                    <option value="always">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.always"/>
+                    </option>
+                    <option value="hidden">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.hidden"/>
+                    </option>
+                    <defaultValue>auto</defaultValue>
                 </setting>
                 <setting name="muted" type="checkbox">
                     <locale group="quiqqer/presentation-bricks"

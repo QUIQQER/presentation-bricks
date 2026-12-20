@@ -82,14 +82,15 @@ class VideoTest extends TestCase
         }
     }
 
-    public function testVisibilityControlPreventsImmediateNativeAutoplay(): void
+    public function testAutoplayWaitsForMotionPreferenceEvenWithoutVisibilityControl(): void
     {
         $control = new Video(['lazyLoadMode' => 'immediate', 'autoplay' => true, 'playIfInView' => true]);
         $this->assertStringNotContainsString('autoplay=""', $control->getBody());
         $this->assertSame(1, $control->getAttribute('data-qui-options-autoplay'));
 
         $control->setAttribute('playIfInView', false);
-        $this->assertStringContainsString('autoplay=""', $control->getBody());
+        $this->assertStringNotContainsString('autoplay=""', $control->getBody());
+        $this->assertSame(1, $control->getAttribute('data-qui-options-autoplay'));
         $control->setAttribute('autoplay', false);
         $this->assertStringNotContainsString('autoplay=""', $control->getBody());
     }

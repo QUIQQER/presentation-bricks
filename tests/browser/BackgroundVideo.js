@@ -1,5 +1,5 @@
 /**
- * Run as a browser snippet on a QUIQQER page with BackgroundVideo.css loaded.
+ * Run on a QUIQQER page with BackgroundVideo.css, with and without reduced motion.
  * A canvas stream provides a real video frame without external media files.
  */
 (async function () {
@@ -52,6 +52,7 @@
     });
     document.body.prepend(root);
     const canvas = document.createElement('canvas');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const context = canvas.getContext('2d');
     const stream = canvas.captureStream();
     let timer;
@@ -94,13 +95,17 @@
                 check(!player.autoplay && player.paused, 'Native autoplay enabled offscreen');
                 player.srcObject = stream;
                 await moveTo(section, 'calc(100vh - 50px)');
-                if (mode !== 'nearViewport' || !autoplay) {
+                if (mode !== 'nearViewport' || !autoplay || reducedMotion) {
                     check(player.paused, 'Playback started too early');
                 } else {
                     await waitFor(() => !player.paused, 'Playback did not start on entering the viewport');
                 }
                 await moveTo(section, '0px');
                 if (autoplay) {
+                    if (reducedMotion) {
+                        check(player.paused, 'Autoplay ignored reduced motion');
+                        section.querySelector('[data-name="toggle-playback"]').click();
+                    }
                     await waitFor(() => !player.paused && player.readyState >= player.HAVE_CURRENT_DATA &&
                         getComputedStyle(player).opacity === '1',
                         'Visible video did not display a frame');
@@ -112,10 +117,21 @@
                 await moveTo(section, 'calc(100vh + 500px)');
                 await waitFor(() => player.paused, 'Offscreen video did not pause');
                 await moveTo(section, '0px');
-                if (autoplay) {
+                if (autoplay && !reducedMotion) {
                     await waitFor(() => !player.paused, 'Video did not resume');
+                    const toggle = section.querySelector('[data-name="toggle-playback"]');
+                    toggle.click();
+                    await waitFor(() => player.paused, 'Pause button did not stop the background');
+                    await moveTo(section, 'calc(100vh + 500px)');
+                    await moveTo(section, '0px');
+                    check(player.paused, 'Re-entry overrode a manual pause');
+                    await moveTo(section, (72 - section.offsetHeight) + 'px');
+                    toggle.click();
+                    await waitFor(() => !player.paused, 'Play button did not resume the background');
+                    await moveTo(section, '-500px');
+                    await waitFor(() => player.paused, 'Background started at the edge kept playing offscreen');
                 } else {
-                    check(player.paused, 'Re-entry overrode disabled autoplay');
+                    check(player.paused, 'Re-entry overrode reduced motion or disabled autoplay');
                 }
                 check(instance.Video === player && section.querySelectorAll('video').length === 1,
                     'Re-entry reinitialized the video');

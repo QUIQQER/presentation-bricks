@@ -10,9 +10,10 @@ define('package/quiqqer/presentation-bricks/bin/Controls/VideoInPopup', [
 
     'qui/controls/Control',
     'qui/controls/windows/Popup',
+    'Locale',
     'css!package/quiqqer/presentation-bricks/bin/Controls/VideoInPopup.css'
 
-], function (QUIControl, QUIPopup) {
+], function (QUIControl, QUIPopup, QUILocale) {
     "use strict";
 
     return new Class({
@@ -36,8 +37,6 @@ define('package/quiqqer/presentation-bricks/bin/Controls/VideoInPopup', [
         },
 
         openPopup: function () {
-            const self = this;
-
             new QUIPopup({
                 'class'           : 'qui-videoInPopup',
                 buttons           : false,
@@ -46,9 +45,18 @@ define('package/quiqqer/presentation-bricks/bin/Controls/VideoInPopup', [
                 resizable         : false,
                 backgroundClosable: false,
                 draggable         : false,
-                content           : '<button class="qui-videoInPopup-close"><span class="fa fa-close"></span></button>',
                 events            : {
-                    onOpen: self.onWindowOpen,
+                    onCreate: popup => {
+                        const dialog = popup.getElm();
+                        dialog.setAttribute('aria-label', QUILocale.get('quiqqer/presentation-bricks', 'control.video.dialog'));
+                        dialog.addEventListener('keydown', event => {
+                            if (event.key === 'Escape' && !event.defaultPrevented && !document.fullscreenElement) {
+                                event.preventDefault();
+                                popup.close();
+                            }
+                        });
+                    },
+                    onOpen: this.onWindowOpen,
                     onClose: () => {
                         this.fireEvent('closeVideo');
                     }
@@ -62,6 +70,16 @@ define('package/quiqqer/presentation-bricks/bin/Controls/VideoInPopup', [
          * @param Window
          */
         onWindowOpen: function (Window) {
+            const close = document.createElement('button');
+            close.className = 'btn qui-videoInPopup-close';
+            close.type = 'button';
+            close.setAttribute('aria-label', QUILocale.get('quiqqer/core', 'close'));
+            const icon = document.createElement('span');
+            icon.className = 'fa fa-close';
+            icon.setAttribute('aria-hidden', 'true');
+            close.append(icon);
+            close.addEventListener('click', () => Window.close());
+
             const Video = document.createElement('video');
 
             Video.src      = this.getAttribute('video');
@@ -72,15 +90,23 @@ define('package/quiqqer/presentation-bricks/bin/Controls/VideoInPopup', [
             Video.height   = 1920;
             Video.width    = 1080;
 
-            Window.getContent().appendChild(Video);
-
-            Video.focus();
-
-            Window.getContent().querySelector('.qui-videoInPopup-close').addEventListener('click',
-                (event) => {
-                    event.preventDefault();
-                    Window.close();
-                });
+            // QUIPopup cannot enumerate the controls inside the video's shadow DOM.
+            // Start backward navigation after the player so the browser visits its last control.
+            const end = document.createElement('span');
+            end.tabIndex = 0;
+            end.addEventListener('focus', event => {
+                if (event.relatedTarget !== close) {
+                    close.focus({preventScroll: true});
+                }
+            });
+            close.addEventListener('keydown', event => {
+                if (event.key === 'Tab' && event.shiftKey) {
+                    event.stopPropagation();
+                    end.focus({preventScroll: true});
+                }
+            });
+            Window.getContent().append(close, Video, end);
+            Video.focus({preventScroll: true});
         }
     });
 });

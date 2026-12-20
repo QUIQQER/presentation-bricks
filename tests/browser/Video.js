@@ -1,5 +1,5 @@
 /**
- * Run on a QUIQQER page with Video.css. Use a real stream without external media.
+ * Run on a QUIQQER page with Video.css, with and without reduced motion.
  */
 (async function () {
     const Video = await new Promise((resolve, reject) => {
@@ -21,6 +21,7 @@
     }
 
     const canvas = document.createElement('canvas');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const context = canvas.getContext('2d');
     const stream = canvas.captureStream();
     const timer = setInterval(() => context.fillRect(0, 0, canvas.width, canvas.height), 40);
@@ -30,7 +31,9 @@
         section.className = 'quiqqer-presentationBricks-video';
         section.style.cssText = 'position:fixed;top:0;left:0;width:320px';
         section.innerHTML = '<div class="quiqqer-presentationBricks-video-videoContainer" data-name="video-container">' +
-            '<div data-name="start-video-wrapper"><button data-name="start-video">Play</button></div>' +
+            '<div class="quiqqer-presentationBricks-video-buttonWrapper" data-name="start-video-wrapper">' +
+            '<button type="button" data-name="start-video">' +
+            '<span class="fa fa-play-circle" aria-hidden="true"></span></button></div>' +
             '<div data-name="video-poster-wrapper"><picture>' +
             '<img data-name="video-poster" class="quiqqer-presentationBricks-video-poster" ' +
             'width="320" height="240" alt=""></picture></div></div>';
@@ -144,9 +147,11 @@
                 check(player.paused, 'Playback ignored the original inset');
             }
             await moveTo(section, '0px');
-            if (!autoplay) {
-                check(player.paused, 'Disabled autoplay started playback');
-                section.querySelector('button').click();
+            const start = section.querySelector('[data-name="start-video"]');
+            check(!section.querySelector('[data-name="toggle-playback"]'), 'Duplicate inline playback buttons');
+            if (reducedMotion || !autoplay) {
+                check(player.paused, 'Autoplay ignored reduced motion or disabled playback');
+                start.click();
                 await waitFor(() => player.controls, 'Manual start failed');
             }
             await waitFor(() => !player.paused && player.readyState >= player.HAVE_CURRENT_DATA,
@@ -154,15 +159,34 @@
             await moveTo(section, 'calc(100vh + 400px)');
             await waitFor(() => player.paused, 'Leaving the viewport did not pause playback');
             await moveTo(section, '0px');
-            if (autoplay) {
+            if (autoplay && !reducedMotion) {
                 await waitFor(() => !player.paused, 'Automatically paused video did not resume');
-                section.querySelector('button').click();
-                await waitFor(() => player.controls, 'Manual controls missing');
+                await waitFor(() => start.querySelector('.fa-pause-circle'), 'Pause action not visible');
+                const pauseLabel = start.getAttribute('aria-label');
+                start.focus();
+                start.click();
+                await waitFor(() => player.paused && start.querySelector('.fa-play-circle'),
+                    'The large button did not pause playback and switch to play');
+                check(!player.controls && pauseLabel && pauseLabel !== start.getAttribute('aria-label'),
+                    'Pausing showed native controls or left a stale button label');
+                await moveTo(section, 'calc(100vh + 400px)');
+                await moveTo(section, '0px');
+                check(player.paused, 'Paused preview resumed on re-entry');
+                await moveTo(section, (72 - section.offsetHeight) + 'px');
+                start.focus();
+                start.click();
+                await waitFor(() => !player.paused && player.controls && document.activeElement === player,
+                    'Play did not transfer playback and focus to the native controls');
+                check(!start.isConnected, 'Duplicate controls after inline start');
+                await moveTo(section, '-500px');
+                await waitFor(() => player.paused, 'Preview started at the edge kept playing offscreen');
+                await moveTo(section, '0px');
+                await waitFor(() => !player.paused, 'Preview did not resume after leaving the viewport');
                 player.pause();
                 await moveTo(section, 'calc(100vh + 400px)');
                 await moveTo(section, '0px');
             }
-            check(player.paused, 'Manual pause or disabled autoplay was ignored on re-entry');
+            check(player.paused, 'Manual pause, reduced motion or disabled autoplay was ignored on re-entry');
         } catch (error) {
             throw new Error(mode + ' autoplay=' + autoplay + ' ' + error.message);
         } finally {
@@ -170,10 +194,42 @@
         }
     }
 
-    async function checkEarlyStart(nearViewport) {
+    async function checkPreviewButton(playbackbutton, autoplay, popup) {
+        const section = createSection();
+        const player = document.createElement('video');
+        player.srcObject = stream;
+        player.muted = true;
+        section.querySelector('[data-name="video-poster-wrapper"]').replaceWith(player);
+        if (!popup) {
+            section.querySelector('[data-name="start-video-wrapper"]').remove();
+        }
+        const control = new Video({autoplay, playbackbutton, openinpopup: Number(popup), playifinview: 0});
+        try {
+            control.imports(section);
+            const toggle = section.querySelector('[data-name="toggle-playback"]');
+            if (playbackbutton === 'hidden') {
+                check(!toggle && player.paused === reducedMotion, 'Hiding the button changed autoplay');
+                return;
+            }
+            if (player.paused) {
+                toggle.click();
+            }
+            await waitFor(() => !player.paused && player.readyState >= player.HAVE_CURRENT_DATA,
+                'Preview could not be started');
+            toggle.click();
+            check(player.paused && !player.controls && !control.isOpen, 'Preview pause opened the player');
+            if (popup) {
+                check(section.querySelector('[data-name="start-video"]'), 'Popup trigger removed');
+            }
+        } finally {
+            control.destroy();
+        }
+    }
+
+    async function checkEarlyStart(nearViewport, autoplay) {
         const section = createSection();
         const control = new Video({
-            autoplay: 0,
+            autoplay,
             delayvideoload: Number(!nearViewport),
             delayvideoloaddelay: 0,
             loadnearviewport: Number(nearViewport),
@@ -196,6 +252,14 @@
             await moveTo(section, '0px');
             check(control.Video === player && section.querySelectorAll('video').length === 1,
                 'Pending load duplicated the manually started video');
+            await moveTo(section, '-500px');
+            await waitFor(() => player.paused, 'Early start kept playing offscreen');
+            await moveTo(section, '0px');
+            if (autoplay && !reducedMotion) {
+                await waitFor(() => !player.paused, 'Early start lost the autoplay setting');
+            } else {
+                check(player.paused, 'Early start overrode the autoplay preference');
+            }
         } finally {
             control.destroy();
         }
@@ -226,6 +290,8 @@
             control.imports(section);
             if (withButton) {
                 section.querySelector('button').click();
+            } else if (reducedMotion) {
+                section.querySelector('[data-name="toggle-playback"]').click();
             }
             await moveTo(section, '0px');
             delete player.play;
@@ -252,8 +318,13 @@
         }
         await checkBlockedStart(true);
         await checkBlockedStart(false);
-        await checkEarlyStart(true);
-        await checkEarlyStart(false);
+        await checkPreviewButton('auto', 1, false);
+        await checkPreviewButton('always', 0, true);
+        await checkPreviewButton('hidden', 1, true);
+        for (const autoplay of [0, 1]) {
+            await checkEarlyStart(true, autoplay);
+            await checkEarlyStart(false, autoplay);
+        }
         await checkDestroy();
     } finally {
         clearInterval(timer);

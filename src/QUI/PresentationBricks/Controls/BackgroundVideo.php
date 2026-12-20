@@ -34,6 +34,7 @@ class BackgroundVideo extends QUI\Control
             'shortVideo' => false,
             'lazyLoadMode' => 'afterWindowLoad',
             'autoplay' => true,
+            'playbackButton' => 'auto',
             'muted' => true,
             'loop' => true,
             'playsinline' => true,
@@ -144,6 +145,11 @@ class BackgroundVideo extends QUI\Control
 
         $this->setJavaScriptControlOption('playifinview', intval($this->getAttribute('playIfInView')));
         $this->setJavaScriptControlOption('autoplay', intval($autoplay));
+        $playbackButton = $this->getAttribute('playbackButton');
+        $this->setJavaScriptControlOption(
+            'playbackbutton',
+            in_array($playbackButton, ['always', 'hidden'], true) ? $playbackButton : 'auto'
+        );
         $this->setJavaScriptControlOption('muted', intval($muted));
         $this->setJavaScriptControlOption('loop', intval($loop));
         $this->setJavaScriptControlOption('playsinline', intval($playsinline));
@@ -180,7 +186,9 @@ class BackgroundVideo extends QUI\Control
             'borderRadius' => (bool)$this->getAttribute('borderRadius'),
             'inlineVideoUrl' => $inlineVideoUrl,
             'backgroundColor' => $backgroundColor,
-            'autoplay' => $autoplay,
+            'popupLabel' => $inlineVideoUrl && $videoUrl && $inlineVideoUrl !== $videoUrl
+                ? 'control.video.btn.full'
+                : 'control.backgroundVideo.btnText',
             'muted' => $muted,
             'loop' => $loop,
             'playsinline' => $playsinline,
