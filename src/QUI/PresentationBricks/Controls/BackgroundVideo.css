@@ -14,20 +14,26 @@
 
 .quiqqer-presentationBricks-backgroundVideo-videoContainer {
     grid-area: 1 / 1 / 2 / 2;
+    position: relative;
 }
 
+.quiqqer-presentationBricks-backgroundVideo-videoContainer [data-name="video-poster-wrapper"],
+.quiqqer-presentationBricks-backgroundVideo-videoContainer picture {
+    display: block;
+    height: 100%;
+}
+
+.quiqqer-presentationBricks-backgroundVideo-overlay {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+}
+
+.quiqqer-presentationBricks-backgroundVideo-overlay.has-frame {
+    opacity: 1;
+}
 
 .quiqqer-presentationBricks-backgroundVideo video,
-.quiqqer-presentationBricks-backgroundVideo-poster {
-    display: block;
-    -webkit-filter: brightness(var(--qui-backgroundVideo-backgroundVideoBrightness, 0.5));
-    filter: brightness(var(--qui-backgroundVideo-backgroundVideoBrightness, 0.5));
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    width: 100%;
-}
-
 .quiqqer-presentationBricks-backgroundVideo-poster {
     display: block;
     -webkit-filter: brightness(var(--qui-backgroundVideo-backgroundVideoBrightness, 0.5));

@@ -119,7 +119,6 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
 
             Video.setAttribute('data-name', 'video-element');
             Video.setAttribute('preload', 'none');
-            Video.src = src;
 
             if (placeholderWidth) {
                 Video.setAttribute('width', String(placeholderWidth));
@@ -127,10 +126,6 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
 
             if (placeholderHeight) {
                 Video.setAttribute('height', String(placeholderHeight));
-            }
-
-            if (this.getAttribute('poster')) {
-                Video.setAttribute('poster', this.getAttribute('poster'));
             }
 
             if (parseInt(this.getAttribute('autoplay'), 10) === 1) {
@@ -154,17 +149,60 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
                 Video.setAttribute('webkit-playsinline', '');
             }
 
-            if (placeholderWrapper) {
-                placeholderWrapper.replaceWith(Video);
-            } else if (placeholder?.closest('picture')) {
-                placeholder.closest('picture').replaceWith(Video);
-            } else if (placeholder) {
-                placeholder.replaceWith(Video);
+            const poster = this.getAttribute('poster');
+
+            if (placeholder) {
+                this.prepareVideoOverlay(Video, placeholder, poster);
             } else {
-                container.appendChild(Video);
+                placeholderWrapper?.remove();
+
+                if (poster) {
+                    Video.poster = poster;
+                }
             }
 
+            Video.src = src;
+            container.appendChild(Video);
+
             return Video;
+        },
+
+        prepareVideoOverlay: function (Video, placeholder, poster) {
+            // Keep the responsive image in the layout, including while lazy loading.
+            if (poster) {
+                const useFallback = () => {
+                    placeholder.src = poster;
+                    placeholder.removeAttribute('srcset');
+                };
+
+                if (placeholder.complete && !placeholder.naturalWidth) {
+                    useFallback();
+                } else {
+                    placeholder.addEventListener('error', useFallback, {once: true});
+                }
+            }
+
+            Video.classList.add('quiqqer-presentationBricks-backgroundVideo-overlay');
+
+            const showFrame = () => {
+                if (!Video.error && !Video.paused && Video.readyState >= Video.HAVE_CURRENT_DATA) {
+                    Video.classList.add('has-frame');
+                }
+            };
+
+            Video.addEventListener('playing', () => {
+                if (Video.classList.contains('has-frame')) {
+                    return;
+                }
+
+                if (Video.requestVideoFrameCallback) {
+                    Video.requestVideoFrameCallback(showFrame);
+                } else {
+                    requestAnimationFrame(showFrame);
+                }
+            });
+
+            Video.addEventListener('error', () => Video.classList.remove('has-frame'));
         },
 
         initDelayedVideoFeatures: function () {
@@ -238,7 +276,9 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
             const handleVideoState = (offset = 100) => {
                 if (elementInView(this.Video, offset)) {
                     if (this.Video.paused) {
-                        this.Video.play();
+                        this.Video.play().catch(() => {
+                            // Autoplay may be blocked or interrupted by scrolling out of view.
+                        });
                     }
                 } else {
                     this.Video.pause();
