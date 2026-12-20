@@ -12,8 +12,6 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
 ], function (QUIControl, VideoUtils) {
     "use strict";
 
-    const preloadDistance = 300;
-
     return new Class({
 
         Extends: QUIControl,
@@ -72,6 +70,8 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
                 Elm.querySelector('.quiqqer-presentationBricks-backgroundVideo-videoContainer');
             this.Video = this.$Container?.querySelector('[data-name="video-element"], video') ?? null;
 
+            VideoUtils.preparePoster(this.$Container?.querySelector('[data-name="video-poster"]'), this.getAttribute('poster'));
+
             // For compatibility reasons, the CSS class 'openVideoInPopupBtn' is also checked here.
             const buttons = Elm.querySelectorAll('.openVideoInPopupBtn, [data-js="openVideoInPopup"], [data-name="open-video-popup"]');
 
@@ -121,117 +121,16 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
                 return;
             }
 
-            this.watchViewport(preloadDistance, (nearby) => {
-                if (!nearby || this.Video) {
-                    return;
-                }
-
-                this.$stopWatching();
+            this.$stopWatching = VideoUtils.loadNearViewport(this.$Container, () => {
                 this.Video = this.createVideoElement();
                 this.initDelayedVideoFeatures();
             });
         },
 
-        watchViewport: function (margin, onChange) {
-            const container = this.$Container;
-
-            if (typeof IntersectionObserver === 'function') {
-                const observer = new IntersectionObserver((entries) => {
-                    if (!this.$eventsController.signal.aborted) {
-                        onChange(entries[entries.length - 1].isIntersecting);
-                    }
-                }, {rootMargin: margin + 'px 0px'});
-
-                this.$stopWatching = () => observer.disconnect();
-                observer.observe(container);
-                return;
-            }
-
-            const controller = new AbortController();
-            let previous;
-            const check = () => {
-                const rect = container.getBoundingClientRect();
-                const visible = rect.top <= window.innerHeight + margin && rect.bottom >= -margin;
-
-                if (visible !== previous) {
-                    previous = visible;
-                    onChange(visible);
-                }
-            };
-
-            this.$stopWatching = () => controller.abort();
-            for (const event of ['scroll', 'resize', 'pageshow']) {
-                window.addEventListener(event, check, {signal: controller.signal, passive: true});
-            }
-            check();
-        },
-
         createVideoElement: function () {
-            const container = this.$Container;
-            const placeholderWrapper = container?.querySelector('[data-name="video-poster-wrapper"]');
-            const placeholder = container?.querySelector('[data-name="video-poster"]');
-            const src = this.getAttribute('inlinevideo');
-
-            if (!container || !src) {
-                return false;
-            }
-
-            const nearViewport = Number(this.getAttribute('loadnearviewport')) === 1;
-            const autoplay = Number(this.getAttribute('autoplay')) === 1;
-            const Video = document.createElement('video');
-            const placeholderRect = placeholder?.getBoundingClientRect();
-            const placeholderWidth = placeholder?.getAttribute('width') || Math.round(placeholderRect?.width || 0);
-            const placeholderHeight = placeholder?.getAttribute('height') || Math.round(placeholderRect?.height || 0);
-
-            Video.setAttribute('data-name', 'video-element');
-            Video.preload = nearViewport && autoplay ? 'auto' : 'none';
-
-            if (placeholderWidth) {
-                Video.setAttribute('width', String(placeholderWidth));
-            }
-
-            if (placeholderHeight) {
-                Video.setAttribute('height', String(placeholderHeight));
-            }
-
-            if (autoplay && !Number(this.getAttribute('playifinview'))) {
-                Video.setAttribute('autoplay', '');
-                Video.autoplay = true;
-            }
-
-            if (parseInt(this.getAttribute('loop'), 10) === 1) {
-                Video.setAttribute('loop', '');
-                Video.loop = true;
-            }
-
-            if (parseInt(this.getAttribute('muted'), 10) === 1) {
-                Video.setAttribute('muted', '');
-                Video.muted = true;
-                Video.defaultMuted = true;
-            }
-
-            if (parseInt(this.getAttribute('playsinline'), 10) === 1) {
-                Video.setAttribute('playsinline', '');
-                Video.setAttribute('webkit-playsinline', '');
-            }
-
-            const poster = this.getAttribute('poster');
-
-            if (placeholder) {
-                VideoUtils.preparePoster(placeholder, poster);
-                VideoUtils.prepareOverlay(Video, 'quiqqer-presentationBricks-backgroundVideo-overlay');
-            } else {
-                placeholderWrapper?.remove();
-
-                if (poster) {
-                    Video.poster = poster;
-                }
-            }
-
-            Video.src = src;
-            container.appendChild(Video);
-
-            return Video;
+            return VideoUtils.createVideoElement(
+                this.$Container, this.getAttributes(), 'quiqqer-presentationBricks-backgroundVideo-overlay'
+            );
         },
 
         initDelayedVideoFeatures: function () {
@@ -295,7 +194,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
 
             // Preserve the 100px inset of the two original loading modes.
             const margin = Number(this.getAttribute('loadnearviewport')) === 1 ? 0 : -100;
-            this.watchViewport(margin, (visible) => {
+            this.$stopWatching = VideoUtils.watchViewport(this.$Container, margin, visible => {
                 if (!visible) {
                     this.Video.pause();
                 } else if (Number(this.getAttribute('autoplay')) === 1) {

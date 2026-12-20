@@ -55,6 +55,33 @@ class VideoTest extends TestCase
         $this->assertSame('320px', $method->invoke($control, '320'));
     }
 
+    public function testNearViewportDefersTheInlineSourceWithoutAPoster(): void
+    {
+        $control = new class ([
+            'video' => 'full',
+            'shortVideo' => 'preview',
+            'poster' => '',
+            'lazyLoadMode' => 'nearViewport',
+            'videoButtonAction' => 'openInPopup'
+        ]) extends Video {
+            protected function resolveMediaUrl(string $url): string
+            {
+                return '/media/' . $url . '.mp4';
+            }
+        };
+
+        $this->assertStringNotContainsString('<video', $control->getBody());
+        $this->assertSame(1, $control->getAttribute('data-qui-options-loadnearviewport'));
+        $this->assertSame('/media/preview.mp4', $control->getAttribute('data-qui-options-inlinevideo'));
+        $this->assertSame('/media/full.mp4', $control->getAttribute('data-qui-options-video'));
+
+        foreach (['immediate', 'afterWindowLoad'] as $mode) {
+            $control->setAttribute('lazyLoadMode', $mode);
+            $this->assertStringContainsString('src="/media/preview.mp4"', $control->getBody());
+            $this->assertSame(0, $control->getAttribute('data-qui-options-loadnearviewport'));
+        }
+    }
+
     public function testRendersBody(): void
     {
         $control = new Video([

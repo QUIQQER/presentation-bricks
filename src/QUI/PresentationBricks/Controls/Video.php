@@ -64,7 +64,6 @@ class Video extends QUI\Control
         $loop = false;
         $playsinline = false;
         $videoBrightness = 50;
-        $delayVideoLoad = false;
 
         $this->setJavaScriptControlOption('openinpopup', 0);
 
@@ -113,13 +112,9 @@ class Video extends QUI\Control
             $this->getAttribute('shortVideo') ? (string)$this->getAttribute('shortVideo') : (string)$this->getAttribute('video')
         );
 
-        if (
-            $this->getAttribute('lazyLoadMode') === 'afterWindowLoad' &&
-            $posterUrl &&
-            $inlineVideoUrl
-        ) {
-            $delayVideoLoad = true;
-        }
+        $mode = $this->getAttribute('lazyLoadMode');
+        $loadNearViewport = $mode === 'nearViewport';
+        $delayVideoLoad = $mode === 'afterWindowLoad' && $posterUrl && $inlineVideoUrl;
 
         $this->setJavaScriptControlOption('playifinview', intval($this->getAttribute('playIfInView')));
         $this->setJavaScriptControlOption('autoplay', intval($autoplay));
@@ -127,6 +122,7 @@ class Video extends QUI\Control
         $this->setJavaScriptControlOption('loop', intval($loop));
         $this->setJavaScriptControlOption('playsinline', intval($playsinline));
         $this->setJavaScriptControlOption('delayvideoload', intval($delayVideoLoad));
+        $this->setJavaScriptControlOption('loadnearviewport', intval($loadNearViewport));
         $this->setJavaScriptControlOption('delayvideoloaddelay', 250);
 
         if ($posterUrl) {
@@ -169,7 +165,8 @@ class Video extends QUI\Control
             'loop' => $loop,
             'playsinline' => $playsinline,
             'buttonFile' => dirname(__FILE__) . '/Video.button.html',
-            'delayVideoLoad' => $delayVideoLoad
+            'delayVideoLoad' => $delayVideoLoad,
+            'loadNearViewport' => $loadNearViewport
         ]);
 
         return $Engine->fetch(dirname(__FILE__) . '/Video.default.html');

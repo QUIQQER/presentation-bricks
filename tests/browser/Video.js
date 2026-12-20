@@ -76,8 +76,48 @@
         }
     }
 
+    async function moveTo(section, top) {
+        section.style.top = top;
+        if (typeof IntersectionObserver !== 'function') {
+            window.dispatchEvent(new Event('scroll'));
+        }
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
+
+    async function checkLoading(withPoster) {
+        const section = createSection();
+        if (!withPoster) {
+            section.querySelector('picture').remove();
+        }
+        const control = new Video({
+            loadnearviewport: 1,
+            autoplay: 0,
+            playifinview: 0,
+            inlinevideo: 'data:video/mp4,invalid'
+        });
+
+        try {
+            section.style.top = 'calc(100vh + 500px)';
+            control.imports(section);
+            await moveTo(section, 'calc(100vh + 400px)');
+            check(!section.querySelector('video'), 'Distant player was created too early');
+            await moveTo(section, 'calc(100vh + 200px)');
+            await waitFor(() => control.Video, 'Player missing within preload distance');
+            const player = control.Video;
+            check(player.paused, 'Preloading started playback');
+            await moveTo(section, 'calc(100vh + 500px)');
+            await moveTo(section, '0px');
+            check(control.Video === player && section.querySelectorAll('video').length === 1,
+                'Re-entry duplicated the player');
+        } finally {
+            control.destroy();
+        }
+    }
+
     try {
         await checkPoster();
+        await checkLoading(true);
+        await checkLoading(false);
     } finally {
         clearInterval(timer);
         stream.getTracks().forEach(track => track.stop());

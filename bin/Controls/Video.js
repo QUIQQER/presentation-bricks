@@ -29,6 +29,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
             delayvideoload     : 0,
             delayvideoloaddelay: 250,
             inlinevideo        : '',
+            loadnearviewport   : 0,
             loop               : 1,
             muted              : 1,
             openinpopup        : 0,
@@ -44,9 +45,18 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
             this.isOpen = false;
             this.Video  = false;
             this.playIfInViewInitialized = false;
+            this.$eventsController = new AbortController();
 
             this.addEvents({
-                onImport: this.$onImport
+                onImport: this.$onImport,
+                onDestroy: () => {
+                    this.$stopLoading?.();
+                    clearTimeout(this.$loadTimer);
+                    this.$eventsController.abort();
+                    if (this.Video) {
+                        this.Video.pause();
+                    }
+                }
             });
         },
 
@@ -57,15 +67,22 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
             const Elm     = this.getElm();
             const buttons = Elm.querySelectorAll('[data-name="start-video"], [data-name="start-video-wrapper"]');
 
-            this.Video = Elm.querySelector('[data-name="video-element"], video');
+            this.$Container = Elm.querySelector('[data-name="video-container"]') ||
+                Elm.querySelector('.quiqqer-presentationBricks-video-videoContainer');
+            if (!this.$Container) {
+                return;
+            }
 
-            if (buttons.length > 0) {
-                let i   = 0,
-                    len = buttons.length;
+            this.Video = this.$Container.querySelector('[data-name="video-element"], video');
+            VideoUtils.preparePoster(this.$Container.querySelector('[data-name="video-poster"]'), this.getAttribute('poster'));
 
-                for (i; i < len; i++) {
-                    buttons[i].addEventListener('click', this.$handleVideoButtonClick);
-                }
+            for (const button of buttons) {
+                button.addEventListener('click', this.$handleVideoButtonClick, {signal: this.$eventsController.signal});
+            }
+
+            if (Number(this.getAttribute('loadnearviewport')) === 1 && !this.Video) {
+                this.$stopLoading = VideoUtils.loadNearViewport(this.$Container, () => this.ensureVideo());
+                return;
             }
 
             if (parseInt(this.getAttribute('delayvideoload'), 10) === 1) {
@@ -91,10 +108,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
                 return;
             }
 
-            if (!this.Video) {
-                this.Video = this.createVideoElement();
-                this.initDelayedVideoFeatures();
-            }
+            this.ensureVideo();
 
             if (!this.Video) {
                 return;
@@ -116,16 +130,8 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
 
         delayVideoLoad: function () {
             const startLoading = () => {
-                window.setTimeout(() => {
-                    if (!this.Video) {
-                        this.Video = this.createVideoElement();
-                    }
-
-                    if (!this.Video) {
-                        return;
-                    }
-
-                    this.initDelayedVideoFeatures();
+                this.$loadTimer = window.setTimeout(() => {
+                    this.ensureVideo();
                 }, parseInt(this.getAttribute('delayvideoloaddelay'), 10) || 0);
             };
 
@@ -134,71 +140,24 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
                 return;
             }
 
-            window.addEventListener('load', startLoading, {once: true});
+            window.addEventListener('load', startLoading, {once: true, signal: this.$eventsController.signal});
+        },
+
+        ensureVideo: function () {
+            if (this.Video || this.$eventsController.signal.aborted) {
+                return;
+            }
+
+            this.$stopLoading?.();
+            clearTimeout(this.$loadTimer);
+            this.Video = this.createVideoElement();
+            this.initDelayedVideoFeatures();
         },
 
         createVideoElement: function () {
-            const container = this.getElm().querySelector('.quiqqer-presentationBricks-video-videoContainer');
-            const placeholderWrapper = container?.querySelector('[data-name="video-poster-wrapper"]');
-            const placeholder = container?.querySelector('[data-name="video-poster"]');
-            const src = this.getAttribute('inlinevideo');
-
-            if (!container || !src) {
-                return false;
-            }
-
-            const Video = document.createElement('video');
-            const placeholderRect = placeholder?.getBoundingClientRect();
-            const placeholderWidth = placeholder?.getAttribute('width') || Math.round(placeholderRect?.width || 0);
-            const placeholderHeight = placeholder?.getAttribute('height') || Math.round(placeholderRect?.height || 0);
-
-            Video.setAttribute('data-name', 'video-element');
-            Video.setAttribute('preload', 'none');
-
-            if (placeholderWidth) {
-                Video.setAttribute('width', String(placeholderWidth));
-            }
-
-            if (placeholderHeight) {
-                Video.setAttribute('height', String(placeholderHeight));
-            }
-
-            if (placeholder) {
-                VideoUtils.preparePoster(placeholder, this.getAttribute('poster'));
-                VideoUtils.prepareOverlay(Video, 'quiqqer-presentationBricks-video-overlay');
-            } else if (this.getAttribute('poster')) {
-                Video.setAttribute('poster', this.getAttribute('poster'));
-            }
-
-            if (parseInt(this.getAttribute('autoplay'), 10) === 1) {
-                Video.setAttribute('autoplay', '');
-                Video.autoplay = true;
-            }
-
-            if (parseInt(this.getAttribute('loop'), 10) === 1) {
-                Video.setAttribute('loop', '');
-                Video.loop = true;
-            }
-
-            if (parseInt(this.getAttribute('muted'), 10) === 1) {
-                Video.setAttribute('muted', '');
-                Video.muted = true;
-                Video.defaultMuted = true;
-            }
-
-            if (parseInt(this.getAttribute('playsinline'), 10) === 1) {
-                Video.setAttribute('playsinline', '');
-                Video.setAttribute('webkit-playsinline', '');
-            }
-
-            if (!placeholder) {
-                placeholderWrapper?.remove();
-            }
-
-            Video.src = src;
-            container.appendChild(Video);
-
-            return Video;
+            return VideoUtils.createVideoElement(
+                this.$Container, this.getAttributes(), 'quiqqer-presentationBricks-video-overlay'
+            );
         },
 
         initDelayedVideoFeatures: function () {
@@ -307,7 +266,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
                 throttle(function () {
                     handleVideoState(100);
                 }, 250);
-            });
+            }, {signal: this.$eventsController.signal});
 
             // on load
             setTimeout(() => {

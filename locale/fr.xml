@@ -748,13 +748,16 @@
 <fr><![CDATA[Chargement de la vidéo]]></fr>
         </locale>
         <locale name="control.video.lazyLoadMode.desc" context="administration" html="true">
-<fr><![CDATA[Par défaut, la vidéo est préparée après le chargement complet de la page. Une image d’aperçu doit être définie à cet effet. Sans image d’aperçu, la vidéo continue à se charger immédiatement.]]></fr>
+<fr><![CDATA[Pour les vidéos en bas de page, choisissez le chargement à l’approche de la zone visible. Dans ce mode, activez la lecture automatique et la lecture dans la zone visible pour démarrer uniquement lorsque la vidéo est visible. Le chargement après celui de la page nécessite une image d’aperçu. Sans elle, ce mode charge la vidéo immédiatement.]]></fr>
         </locale>
         <locale name="control.video.lazyLoadMode.immediate" context="administration">
 <fr><![CDATA[Charger immédiatement]]></fr>
         </locale>
         <locale name="control.video.lazyLoadMode.afterWindowLoad" context="administration">
 <fr><![CDATA[Charger après le chargement complet de la page]]></fr>
+        </locale>
+        <locale name="control.video.lazyLoadMode.nearViewport" context="administration">
+<fr><![CDATA[Charger à l’approche de la zone visible]]></fr>
         </locale>
         <locale name="control.video.playIfInView" context="administration">
 <fr><![CDATA[Lire lorsque la vidéo est visible]]></fr>

@@ -756,13 +756,16 @@
 <en><![CDATA[Video loading behavior]]></en>
         </locale>
         <locale name="control.video.lazyLoadMode.desc" context="administration" html="true">
-<en><![CDATA[By default, the video is only built after the page has fully loaded. A poster should be set for this. Without a poster, the video will still load immediately.]]></en>
+<en><![CDATA[For videos further down the page, choose loading near the viewport. In this mode, enable both autoplay and playback in view to start automatically only when visible. Loading after page load requires a poster. Without one, the video loads immediately in that mode.]]></en>
         </locale>
         <locale name="control.video.lazyLoadMode.immediate" context="administration">
 <en><![CDATA[Load immediately]]></en>
         </locale>
         <locale name="control.video.lazyLoadMode.afterWindowLoad" context="administration">
 <en><![CDATA[Load only after full page load]]></en>
+        </locale>
+        <locale name="control.video.lazyLoadMode.nearViewport" context="administration">
+<en><![CDATA[Load when approaching the viewport]]></en>
         </locale>
         <locale name="control.video.playIfInView" context="administration">
 <en><![CDATA[Play when in view]]></en>

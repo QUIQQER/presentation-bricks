@@ -1230,6 +1230,10 @@
                         <locale group="quiqqer/presentation-bricks"
                                 var="control.video.lazyLoadMode.afterWindowLoad"/>
                     </option>
+                    <option value="nearViewport">
+                        <locale group="quiqqer/presentation-bricks"
+                                var="control.video.lazyLoadMode.nearViewport"/>
+                    </option>
                 </setting>
 
                 <setting name="borderRadius" type="checkbox">
