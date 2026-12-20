@@ -6,9 +6,10 @@
  */
 define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
 
-    'qui/controls/Control'
+    'qui/controls/Control',
+    'package/quiqqer/presentation-bricks/bin/Controls/VideoUtils'
 
-], function (QUIControl) {
+], function (QUIControl, VideoUtils) {
     "use strict";
 
     return new Class({
@@ -153,7 +154,6 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
 
             Video.setAttribute('data-name', 'video-element');
             Video.setAttribute('preload', 'none');
-            Video.src = src;
 
             if (placeholderWidth) {
                 Video.setAttribute('width', String(placeholderWidth));
@@ -163,7 +163,10 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
                 Video.setAttribute('height', String(placeholderHeight));
             }
 
-            if (this.getAttribute('poster')) {
+            if (placeholder) {
+                VideoUtils.preparePoster(placeholder, this.getAttribute('poster'));
+                VideoUtils.prepareOverlay(Video, 'quiqqer-presentationBricks-video-overlay');
+            } else if (this.getAttribute('poster')) {
                 Video.setAttribute('poster', this.getAttribute('poster'));
             }
 
@@ -188,15 +191,12 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
                 Video.setAttribute('webkit-playsinline', '');
             }
 
-            if (placeholderWrapper) {
-                placeholderWrapper.replaceWith(Video);
-            } else if (placeholder?.closest('picture')) {
-                placeholder.closest('picture').replaceWith(Video);
-            } else if (placeholder) {
-                placeholder.replaceWith(Video);
-            } else {
-                container.appendChild(Video);
+            if (!placeholder) {
+                placeholderWrapper?.remove();
             }
+
+            Video.src = src;
+            container.appendChild(Video);
 
             return Video;
         },

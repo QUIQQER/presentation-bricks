@@ -29,11 +29,25 @@
 
 .quiqqer-presentationBricks-video-poster {
     display: block;
+    height: auto;
     -webkit-filter: brightness(var(--qui-video-videoBrightness, 0.5));
     filter: brightness(var(--qui-video-videoBrightness, 0.5));
     max-width: 100%;
     transition: 0.3s ease;
     width: 100%;
+}
+
+.quiqqer-presentationBricks-video-videoContainer video.quiqqer-presentationBricks-video-overlay {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: contain;
+    background: black;
+    opacity: 0;
+}
+
+.quiqqer-presentationBricks-video-videoContainer video.quiqqer-presentationBricks-video-overlay.has-frame {
+    opacity: 1;
 }
 
 

@@ -6,9 +6,10 @@
  */
 define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
 
-    'qui/controls/Control'
+    'qui/controls/Control',
+    'package/quiqqer/presentation-bricks/bin/Controls/VideoUtils'
 
-], function (QUIControl) {
+], function (QUIControl, VideoUtils) {
     "use strict";
 
     const preloadDistance = 300;
@@ -217,7 +218,8 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
             const poster = this.getAttribute('poster');
 
             if (placeholder) {
-                this.prepareVideoOverlay(Video, placeholder, poster);
+                VideoUtils.preparePoster(placeholder, poster);
+                VideoUtils.prepareOverlay(Video, 'quiqqer-presentationBricks-backgroundVideo-overlay');
             } else {
                 placeholderWrapper?.remove();
 
@@ -230,44 +232,6 @@ define('package/quiqqer/presentation-bricks/bin/Controls/BackgroundVideo', [
             container.appendChild(Video);
 
             return Video;
-        },
-
-        prepareVideoOverlay: function (Video, placeholder, poster) {
-            // Keep the responsive image in the layout, including while lazy loading.
-            if (poster) {
-                const useFallback = () => {
-                    placeholder.src = poster;
-                    placeholder.removeAttribute('srcset');
-                };
-
-                if (placeholder.complete && !placeholder.naturalWidth) {
-                    useFallback();
-                } else {
-                    placeholder.addEventListener('error', useFallback, {once: true});
-                }
-            }
-
-            Video.classList.add('quiqqer-presentationBricks-backgroundVideo-overlay');
-
-            const showFrame = () => {
-                if (!Video.error && !Video.paused && Video.readyState >= Video.HAVE_CURRENT_DATA) {
-                    Video.classList.add('has-frame');
-                }
-            };
-
-            Video.addEventListener('playing', () => {
-                if (Video.classList.contains('has-frame')) {
-                    return;
-                }
-
-                if (Video.requestVideoFrameCallback) {
-                    Video.requestVideoFrameCallback(showFrame);
-                } else {
-                    requestAnimationFrame(showFrame);
-                }
-            });
-
-            Video.addEventListener('error', () => Video.classList.remove('has-frame'));
         },
 
         initDelayedVideoFeatures: function () {
