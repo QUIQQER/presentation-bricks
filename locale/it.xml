@@ -621,13 +621,16 @@
 <it><![CDATA[Caricamento del video]]></it>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.desc" context="administration" html="true">
-<it><![CDATA[Per impostazione predefinita, il video viene preparato dopo il caricamento completo della pagina. A questo scopo, imposta un’immagine di anteprima. Senza un’immagine di anteprima, il video continua a caricarsi immediatamente.]]></it>
+<it><![CDATA[Per i video più in basso nella pagina, scegli il caricamento in prossimità dell’area visibile. In questa modalità, attiva sia la riproduzione automatica sia quella nell’area visibile per avviare il video solo quando è visibile. Il caricamento dopo quello della pagina richiede un’immagine di anteprima. Senza immagine, questa modalità carica subito il video.]]></it>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.immediate" context="administration">
 <it><![CDATA[Carica immediatamente]]></it>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.afterWindowLoad" context="administration">
 <it><![CDATA[Carica dopo il caricamento completo della pagina]]></it>
+        </locale>
+        <locale name="control.backgroundVideo.lazyLoadMode.nearViewport" context="administration">
+<it><![CDATA[Carica in prossimità dell’area visibile]]></it>
         </locale>
         <locale name="control.backgroundVideo.autoplay" context="administration">
 <it><![CDATA[Riproduzione automatica]]></it>
@@ -745,7 +748,7 @@
 <it><![CDATA[Caricamento del video]]></it>
         </locale>
         <locale name="control.video.lazyLoadMode.desc" context="administration" html="true">
-<it><![CDATA[Per impostazione predefinita, il video viene preparato dopo il caricamento completo della pagina. A questo scopo, imposta un’immagine di anteprima. Senza un’immagine di anteprima, il video continua a caricarsi immediatamente.]]></it>
+<it><![CDATA[Per i video più in basso nella pagina, scegli il caricamento in prossimità dell’area visibile. In questa modalità, attiva sia la riproduzione automatica sia quella nell’area visibile per avviare il video solo quando è visibile. Il caricamento dopo quello della pagina richiede un’immagine di anteprima. Senza immagine, questa modalità carica subito il video.]]></it>
         </locale>
         <locale name="control.video.lazyLoadMode.immediate" context="administration">
 <it><![CDATA[Carica immediatamente]]></it>
@@ -753,11 +756,29 @@
         <locale name="control.video.lazyLoadMode.afterWindowLoad" context="administration">
 <it><![CDATA[Carica dopo il caricamento completo della pagina]]></it>
         </locale>
+        <locale name="control.video.lazyLoadMode.nearViewport" context="administration">
+<it><![CDATA[Carica in prossimità dell’area visibile]]></it>
+        </locale>
         <locale name="control.video.playIfInView" context="administration">
 <it><![CDATA[Riproduci quando è visibile]]></it>
         </locale>
         <locale name="control.video.playIfInView.desc" context="administration">
 <it><![CDATA[Il video viene riprodotto solo quando si trova nell’area visibile. Altrimenti viene messo in pausa, ad esempio quando l’utente continua a scorrere la pagina.]]></it>
+        </locale>
+        <locale name="control.video.playbackButton" context="administration">
+<it><![CDATA[Pulsante di riproduzione e pausa piccolo]]></it>
+        </locale>
+        <locale name="control.video.playbackButton.auto" context="administration">
+<it><![CDATA[Automatico (consigliato)]]></it>
+        </locale>
+        <locale name="control.video.playbackButton.always" context="administration">
+<it><![CDATA[Mostra sempre]]></it>
+        </locale>
+        <locale name="control.video.playbackButton.hidden" context="administration">
+<it><![CDATA[Nascondi]]></it>
+        </locale>
+        <locale name="control.video.playbackButton.desc" context="administration">
+<it><![CDATA[In modalità automatica il pulsante appare in basso a destra con la riproduzione automatica. «Mostra sempre» consente anche l’avvio manuale. Il pulsante grande integrato e i controlli del browser hanno la precedenza. Nascondere il pulsante può impedire di mettere in pausa l’anteprima.]]></it>
         </locale>
         <locale name="control.video.autoplay" context="administration">
 <it><![CDATA[Riproduzione automatica]]></it>
@@ -809,6 +830,54 @@
         </locale>
         <locale name="control.video.brightness.desc" context="administration" html="true">
 <it><![CDATA[Questa opzione permette di scurire il video di sfondo per rendere il testo più leggibile. Inserisci un valore tra <strong>0 e 100</strong>.]]></it>
+        </locale>
+        <locale name="control.video.textPosition" context="administration">
+<it><![CDATA[Posizione del testo]]></it>
+        </locale>
+        <locale name="control.video.textPosition.desc" context="administration">
+<it><![CDATA[Se lo spazio è limitato, il testo a sinistra passa sopra il video e quello a destra sotto.]]></it>
+        </locale>
+        <locale name="control.video.textPosition.top" context="administration">
+<it><![CDATA[In alto]]></it>
+        </locale>
+        <locale name="control.video.textPosition.bottom" context="administration">
+<it><![CDATA[In basso]]></it>
+        </locale>
+        <locale name="control.video.textPosition.left" context="administration">
+<it><![CDATA[A sinistra]]></it>
+        </locale>
+        <locale name="control.video.textPosition.right" context="administration">
+<it><![CDATA[A destra]]></it>
+        </locale>
+        <locale name="control.video.textGap" context="administration">
+<it><![CDATA[Spazio tra testo e video]]></it>
+        </locale>
+        <locale name="control.video.textGap.none" context="administration">
+<it><![CDATA[Nessuno]]></it>
+        </locale>
+        <locale name="control.video.textGap.small" context="administration">
+<it><![CDATA[Piccolo]]></it>
+        </locale>
+        <locale name="control.video.textGap.normal" context="administration">
+<it><![CDATA[Normale]]></it>
+        </locale>
+        <locale name="control.video.textGap.large" context="administration">
+<it><![CDATA[Grande]]></it>
+        </locale>
+        <locale name="control.video.textGap.extraLarge" context="administration">
+<it><![CDATA[Molto grande]]></it>
+        </locale>
+        <locale name="control.video.textBackgroundEnabled" context="administration">
+<it><![CDATA[Attiva lo sfondo del testo]]></it>
+        </locale>
+        <locale name="control.video.textBackgroundEnabled.desc" context="administration">
+<it><![CDATA[Senza spazio, il testo e il video formano un unico blocco. Lo sfondo del testo rimane visibile sugli schermi stretti.]]></it>
+        </locale>
+        <locale name="control.video.textBackgroundColor" context="administration">
+<it><![CDATA[Colore di sfondo del testo]]></it>
+        </locale>
+        <locale name="control.video.textBackgroundColor.desc" context="administration">
+<it><![CDATA[Lascia vuoto per usare il colore di sfondo tenue del modello. Il colore viene applicato solo se lo sfondo del testo è attivo.]]></it>
         </locale>
         <locale name="control.video.maxVideoWidth" context="administration">
 <it><![CDATA[Larghezza massima del video]]></it>
@@ -1094,6 +1163,21 @@
     </groups>
 
     <groups name="quiqqer/presentation-bricks" datatype="js">
+        <locale name="control.video.preview.pause" context="frontend">
+<it><![CDATA[Metti in pausa l’anteprima]]></it>
+        </locale>
+        <locale name="control.video.preview.play" context="frontend">
+<it><![CDATA[Riproduci l’anteprima]]></it>
+        </locale>
+        <locale name="control.video.pause" context="frontend">
+<it><![CDATA[Metti in pausa il video]]></it>
+        </locale>
+        <locale name="control.video.play" context="frontend">
+<it><![CDATA[Riproduci il video]]></it>
+        </locale>
+        <locale name="control.video.dialog" context="frontend">
+<it><![CDATA[Lettore video]]></it>
+        </locale>
         <locale name="CountUpBasicSettings.entries.button.text" context="administration">
 <it><![CDATA[Aggiungi voce]]></it>
         </locale>
@@ -1435,6 +1519,12 @@
         </locale>
         <locale name="control.backgroundVideo.btnText">
 <it><![CDATA[Guarda il video]]></it>
+        </locale>
+        <locale name="control.video.btn.full">
+<it><![CDATA[Guarda il video completo]]></it>
+        </locale>
+        <locale name="control.video.btn.player">
+<it><![CDATA[Apri il lettore video]]></it>
         </locale>
         <locale name="control.video.btn.title">
 <it><![CDATA[Riproduci video]]></it>

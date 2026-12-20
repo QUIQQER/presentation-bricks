@@ -34,6 +34,7 @@ class BackgroundVideo extends QUI\Control
             'shortVideo' => false,
             'lazyLoadMode' => 'afterWindowLoad',
             'autoplay' => true,
+            'playbackButton' => 'auto',
             'muted' => true,
             'loop' => true,
             'playsinline' => true,
@@ -72,7 +73,6 @@ class BackgroundVideo extends QUI\Control
         $fontColor = QUI\Projects\Colors::toCss($this->getAttribute('fontColor')) ?: '#fff';
         $contentMaxWidth = false;
         $defaultBtnPos = '';
-        $delayVideoLoad = false;
 
         if ($this->getAttribute('autoplay')) {
             $autoplay = $this->getAttribute('autoplay');
@@ -139,20 +139,22 @@ class BackgroundVideo extends QUI\Control
             $this->getAttribute('shortVideo') ? (string)$this->getAttribute('shortVideo') : (string)$this->getAttribute('video')
         );
 
-        if (
-            $this->getAttribute('lazyLoadMode') === 'afterWindowLoad' &&
-            $posterUrl &&
-            $inlineVideoUrl
-        ) {
-            $delayVideoLoad = true;
-        }
+        $mode = $this->getAttribute('lazyLoadMode');
+        $loadNearViewport = $mode === 'nearViewport';
+        $delayVideoLoad = $mode === 'afterWindowLoad' && $posterUrl && $inlineVideoUrl;
 
         $this->setJavaScriptControlOption('playifinview', intval($this->getAttribute('playIfInView')));
         $this->setJavaScriptControlOption('autoplay', intval($autoplay));
+        $playbackButton = $this->getAttribute('playbackButton');
+        $this->setJavaScriptControlOption(
+            'playbackbutton',
+            in_array($playbackButton, ['always', 'hidden'], true) ? $playbackButton : 'auto'
+        );
         $this->setJavaScriptControlOption('muted', intval($muted));
         $this->setJavaScriptControlOption('loop', intval($loop));
         $this->setJavaScriptControlOption('playsinline', intval($playsinline));
         $this->setJavaScriptControlOption('delayvideoload', intval($delayVideoLoad));
+        $this->setJavaScriptControlOption('loadnearviewport', intval($loadNearViewport));
 
         if ($posterUrl) {
             $this->setJavaScriptControlOption('poster', $posterUrl);
@@ -184,7 +186,9 @@ class BackgroundVideo extends QUI\Control
             'borderRadius' => (bool)$this->getAttribute('borderRadius'),
             'inlineVideoUrl' => $inlineVideoUrl,
             'backgroundColor' => $backgroundColor,
-            'autoplay' => $autoplay,
+            'popupLabel' => $inlineVideoUrl && $videoUrl && $inlineVideoUrl !== $videoUrl
+                ? 'control.video.btn.full'
+                : 'control.backgroundVideo.btnText',
             'muted' => $muted,
             'loop' => $loop,
             'playsinline' => $playsinline,
@@ -194,6 +198,7 @@ class BackgroundVideo extends QUI\Control
             'contentPosition' => $contentPosition,
             'defaultBtnPos' => $defaultBtnPos,
             'delayVideoLoad' => $delayVideoLoad,
+            'loadNearViewport' => $loadNearViewport,
         ]);
 
         return $Engine->fetch(dirname(__FILE__) . '/BackgroundVideo.html');

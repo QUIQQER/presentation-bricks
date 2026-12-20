@@ -38,5 +38,5 @@ button.qui-videoInPopup-close:focus {
 }
 
 .qui-videoInPopup video:focus-visible {
-    outline: none;
+    outline-offset: -3px;
 }

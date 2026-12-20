@@ -1,4 +1,4 @@
-{if ($this->getAttribute('showTitle') && $this->getAttribute('frontendTitle')) || $this->getAttribute('content') != ""}
+{capture assign=videoText}{if $hasText}
     <div class="quiqqer-presentationBricks-video-content">
         {if $this->getAttribute('showTitle') && $this->getAttribute('frontendTitle')}
             <h2 class="control-header">{$this->getAttribute('frontendTitle')}</h2>
@@ -10,23 +10,29 @@
             </div>
         {/if}
     </div>
-{/if}
+{/if}{/capture}
 
-<div class="quiqqer-presentationBricks-video-videoContainer">
+{if !$textAfterVideo}{$videoText}{/if}
+
+<div class="quiqqer-presentationBricks-video-videoContainer" data-name="video-container">
     {if $this->getAttribute('videoButton') !== 'disable'}
         {include file=$buttonFile}
     {/if}
 
-    {if $delayVideoLoad}
+    {if $delayVideoLoad || ($loadNearViewport && $posterImage)}
         <div data-name="video-poster-wrapper">
             {image image=$posterImage class="quiqqer-presentationBricks-video-poster" data-name="video-poster" alt=""}
         </div>
+    {elseif $loadNearViewport}
+        <div data-name="video-poster-wrapper" class="quiqqer-presentationBricks-video-placeholder" aria-hidden="true"></div>
     {else}
         <video data-name="video-element"
-               {if $autoplay}autoplay=""{/if} {if $loop}loop=""{/if} {if $muted}muted=""{/if} {if $playsinline}playsinline=""{/if}
+               {if $loop}loop=""{/if} {if $muted}muted=""{/if} {if $playsinline}playsinline=""{/if}
                preload="none"
                src="{$inlineVideoUrl}"
                {if $posterUrl}poster="{$posterUrl}"{/if}>
         </video>
     {/if}
 </div>
+
+{if $textAfterVideo}{$videoText}{/if}

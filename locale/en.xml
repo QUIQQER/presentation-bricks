@@ -629,13 +629,16 @@
 <en><![CDATA[Video loading behavior]]></en>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.desc" context="administration" html="true">
-<en><![CDATA[By default, the video is only built after the page has fully loaded. A poster should be set for this. Without a poster, the video will still load immediately.]]></en>
+<en><![CDATA[For videos further down the page, choose loading near the viewport. In this mode, enable both autoplay and playback in view to start automatically only when visible. Loading after page load requires a poster. Without one, the video loads immediately in that mode.]]></en>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.immediate" context="administration">
 <en><![CDATA[Load immediately]]></en>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.afterWindowLoad" context="administration">
 <en><![CDATA[Load only after full page load]]></en>
+        </locale>
+        <locale name="control.backgroundVideo.lazyLoadMode.nearViewport" context="administration">
+<en><![CDATA[Load when approaching the viewport]]></en>
         </locale>
         <locale name="control.backgroundVideo.autoplay" context="administration">
 <en><![CDATA[Autoplay]]></en>
@@ -753,7 +756,7 @@
 <en><![CDATA[Video loading behavior]]></en>
         </locale>
         <locale name="control.video.lazyLoadMode.desc" context="administration" html="true">
-<en><![CDATA[By default, the video is only built after the page has fully loaded. A poster should be set for this. Without a poster, the video will still load immediately.]]></en>
+<en><![CDATA[For videos further down the page, choose loading near the viewport. In this mode, enable both autoplay and playback in view to start automatically only when visible. Loading after page load requires a poster. Without one, the video loads immediately in that mode.]]></en>
         </locale>
         <locale name="control.video.lazyLoadMode.immediate" context="administration">
 <en><![CDATA[Load immediately]]></en>
@@ -761,11 +764,29 @@
         <locale name="control.video.lazyLoadMode.afterWindowLoad" context="administration">
 <en><![CDATA[Load only after full page load]]></en>
         </locale>
+        <locale name="control.video.lazyLoadMode.nearViewport" context="administration">
+<en><![CDATA[Load when approaching the viewport]]></en>
+        </locale>
         <locale name="control.video.playIfInView" context="administration">
 <en><![CDATA[Play when in view]]></en>
         </locale>
         <locale name="control.video.playIfInView.desc" context="administration">
 <en><![CDATA[The video will only play if it is in the visible area, otherwise the video will be paused, e.g. when the user scrolls further on the page.]]></en>
+        </locale>
+        <locale name="control.video.playbackButton" context="administration">
+<en><![CDATA[Small play/pause button]]></en>
+        </locale>
+        <locale name="control.video.playbackButton.auto" context="administration">
+<en><![CDATA[Automatic (recommended)]]></en>
+        </locale>
+        <locale name="control.video.playbackButton.always" context="administration">
+<en><![CDATA[Always show]]></en>
+        </locale>
+        <locale name="control.video.playbackButton.hidden" context="administration">
+<en><![CDATA[Hide]]></en>
+        </locale>
+        <locale name="control.video.playbackButton.desc" context="administration">
+<en><![CDATA[Automatic shows the button at the bottom right during autoplay. “Always show” also allows a manual start without autoplay. The large inline button and browser controls take priority. Hiding the button may leave the preview without a pause control.]]></en>
         </locale>
         <locale name="control.video.autoplay" context="administration">
 <en><![CDATA[Autoplay]]></en>
@@ -817,6 +838,54 @@
         </locale>
         <locale name="control.video.brightness.desc" context="administration" html="true">
 <en><![CDATA[To make the text above the background video more visible, you can darken the video with this option. Please enter value between <strong>0 and 100</strong>.]]></en>
+        </locale>
+        <locale name="control.video.textPosition" context="administration">
+<en><![CDATA[Text position]]></en>
+        </locale>
+        <locale name="control.video.textPosition.desc" context="administration">
+<en><![CDATA[On narrow screens, text on the left moves above the video and text on the right moves below it.]]></en>
+        </locale>
+        <locale name="control.video.textPosition.top" context="administration">
+<en><![CDATA[Top]]></en>
+        </locale>
+        <locale name="control.video.textPosition.bottom" context="administration">
+<en><![CDATA[Bottom]]></en>
+        </locale>
+        <locale name="control.video.textPosition.left" context="administration">
+<en><![CDATA[Left]]></en>
+        </locale>
+        <locale name="control.video.textPosition.right" context="administration">
+<en><![CDATA[Right]]></en>
+        </locale>
+        <locale name="control.video.textGap" context="administration">
+<en><![CDATA[Spacing between text and video]]></en>
+        </locale>
+        <locale name="control.video.textGap.none" context="administration">
+<en><![CDATA[No spacing]]></en>
+        </locale>
+        <locale name="control.video.textGap.small" context="administration">
+<en><![CDATA[Small]]></en>
+        </locale>
+        <locale name="control.video.textGap.normal" context="administration">
+<en><![CDATA[Normal]]></en>
+        </locale>
+        <locale name="control.video.textGap.large" context="administration">
+<en><![CDATA[Large]]></en>
+        </locale>
+        <locale name="control.video.textGap.extraLarge" context="administration">
+<en><![CDATA[Extra large]]></en>
+        </locale>
+        <locale name="control.video.textBackgroundEnabled" context="administration">
+<en><![CDATA[Enable text background]]></en>
+        </locale>
+        <locale name="control.video.textBackgroundEnabled.desc" context="administration">
+<en><![CDATA[With no gap, the text and video form a single card. The text background remains visible on narrow screens.]]></en>
+        </locale>
+        <locale name="control.video.textBackgroundColor" context="administration">
+<en><![CDATA[Text background color]]></en>
+        </locale>
+        <locale name="control.video.textBackgroundColor.desc" context="administration">
+<en><![CDATA[Leave empty to use the subtle background color of the template. The color only applies when the text background is enabled.]]></en>
         </locale>
         <locale name="control.video.maxVideoWidth" context="administration">
 <en><![CDATA[Video max width]]></en>
@@ -1109,6 +1178,21 @@
     </groups>
 
     <groups name="quiqqer/presentation-bricks" datatype="js">
+        <locale name="control.video.preview.pause" context="frontend">
+<en><![CDATA[Pause preview]]></en>
+        </locale>
+        <locale name="control.video.preview.play" context="frontend">
+<en><![CDATA[Play preview]]></en>
+        </locale>
+        <locale name="control.video.pause" context="frontend">
+<en><![CDATA[Pause video]]></en>
+        </locale>
+        <locale name="control.video.play" context="frontend">
+<en><![CDATA[Play video]]></en>
+        </locale>
+        <locale name="control.video.dialog" context="frontend">
+<en><![CDATA[Video player]]></en>
+        </locale>
         <locale name="CountUpBasicSettings.entries.button.text" context="administration">
 <en><![CDATA[Add entry]]></en>
         </locale>
@@ -1450,6 +1534,12 @@
         </locale>
         <locale name="control.backgroundVideo.btnText">
 <en><![CDATA[Watch the Film]]></en>
+        </locale>
+        <locale name="control.video.btn.full">
+<en><![CDATA[Watch full video]]></en>
+        </locale>
+        <locale name="control.video.btn.player">
+<en><![CDATA[Open video player]]></en>
         </locale>
         <locale name="control.video.btn.title">
 <en><![CDATA[Play video]]></en>
