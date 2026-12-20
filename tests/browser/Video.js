@@ -61,12 +61,13 @@
             check(getComputedStyle(player).opacity === '0', 'Preview covered before playback');
             player.srcObject = stream;
             section.querySelector('button').click();
-            await waitFor(() => getComputedStyle(player).opacity === '1' && !player.paused, 'No video frame');
+            await waitFor(() => player.classList.contains('has-frame') &&
+                getComputedStyle(player).opacity === '1' && !player.paused, 'No video frame');
             check(player.controls && section.clientHeight === height, 'Controls missing or layout changed');
 
+            player.preload = 'auto';
             player.srcObject = null;
             player.load();
-            player.play().catch(() => {});
             await waitFor(() => player.error && getComputedStyle(player).opacity === '0', 'Missing error preview');
             image.srcset = 'data:image/png,invalid 1x';
             await waitFor(() => image.currentSrc === control.getAttribute('poster'), 'Missing poster fallback');
@@ -114,10 +115,146 @@
         }
     }
 
+    async function checkPlayback(mode, autoplay) {
+        const section = createSection();
+        const control = new Video({
+            autoplay,
+            playifinview: 1,
+            loadnearviewport: Number(mode === 'nearViewport'),
+            delayvideoload: Number(mode === 'afterWindowLoad'),
+            delayvideoloaddelay: 0,
+            inlinevideo: 'data:video/mp4,invalid'
+        });
+
+        if (mode === 'immediate') {
+            const video = document.createElement('video');
+            video.muted = true;
+            section.querySelector('[data-name="video-poster-wrapper"]').replaceWith(video);
+        }
+
+        try {
+            section.style.top = 'calc(100vh + 200px)';
+            control.imports(section);
+            await waitFor(() => control.Video, 'Player missing');
+            const player = control.Video;
+            check(player.paused && !player.autoplay, 'Native autoplay bypassed visibility');
+            player.srcObject = stream;
+            await moveTo(section, 'calc(100vh - 50px)');
+            if (mode !== 'nearViewport') {
+                check(player.paused, 'Playback ignored the original inset');
+            }
+            await moveTo(section, '0px');
+            if (!autoplay) {
+                check(player.paused, 'Disabled autoplay started playback');
+                section.querySelector('button').click();
+                await waitFor(() => player.controls, 'Manual start failed');
+            }
+            await waitFor(() => !player.paused && player.readyState >= player.HAVE_CURRENT_DATA,
+                'Visible video did not start');
+            await moveTo(section, 'calc(100vh + 400px)');
+            await waitFor(() => player.paused, 'Leaving the viewport did not pause playback');
+            await moveTo(section, '0px');
+            if (autoplay) {
+                await waitFor(() => !player.paused, 'Automatically paused video did not resume');
+                section.querySelector('button').click();
+                await waitFor(() => player.controls, 'Manual controls missing');
+                player.pause();
+                await moveTo(section, 'calc(100vh + 400px)');
+                await moveTo(section, '0px');
+            }
+            check(player.paused, 'Manual pause or disabled autoplay was ignored on re-entry');
+        } catch (error) {
+            throw new Error(mode + ' autoplay=' + autoplay + ' ' + error.message);
+        } finally {
+            control.destroy();
+        }
+    }
+
+    async function checkEarlyStart(nearViewport) {
+        const section = createSection();
+        const control = new Video({
+            autoplay: 0,
+            delayvideoload: Number(!nearViewport),
+            delayvideoloaddelay: 0,
+            loadnearviewport: Number(nearViewport),
+            inlinevideo: 'data:video/mp4,invalid'
+        });
+        const create = control.createVideoElement.bind(control);
+        control.createVideoElement = () => {
+            const player = create();
+            player.srcObject = stream;
+            return player;
+        };
+
+        try {
+            section.style.top = 'calc(100vh - 50px)';
+            control.imports(section);
+            section.querySelector('button').click();
+            const player = section.querySelector('video');
+            check(player, 'Click did not create the player synchronously');
+            await waitFor(() => player.controls && !player.paused, 'Early click ignored at viewport edge');
+            await moveTo(section, '0px');
+            check(control.Video === player && section.querySelectorAll('video').length === 1,
+                'Pending load duplicated the manually started video');
+        } finally {
+            control.destroy();
+        }
+    }
+
+    async function checkDestroy() {
+        const section = createSection();
+        const control = new Video({loadnearviewport: 1, inlinevideo: 'data:video/mp4,invalid'});
+        control.imports(section);
+        control.destroy();
+        await moveTo(section, '0px');
+        check(!control.Video, 'A pending observer created a player after destruction');
+    }
+
+    async function checkBlockedStart(withButton) {
+        const section = createSection();
+        const player = document.createElement('video');
+        player.srcObject = stream;
+        player.muted = true;
+        section.querySelector('[data-name="video-poster-wrapper"]').replaceWith(player);
+        if (!withButton) {
+            section.querySelector('[data-name="start-video-wrapper"]').remove();
+        }
+        const control = new Video({autoplay: Number(!withButton), playifinview: 0});
+        player.play = () => Promise.reject(new DOMException('Playback blocked', 'NotAllowedError'));
+
+        try {
+            control.imports(section);
+            if (withButton) {
+                section.querySelector('button').click();
+            }
+            await moveTo(section, '0px');
+            delete player.play;
+            if (withButton) {
+                check(section.querySelector('button'), 'Blocked start removed the retry button');
+                section.querySelector('button').click();
+            } else {
+                check(player.controls && getComputedStyle(player).opacity === '1', 'No native fallback');
+                await player.play();
+            }
+            await waitFor(() => !player.paused && player.controls, 'Playback retry failed');
+        } finally {
+            control.destroy();
+        }
+    }
+
     try {
         await checkPoster();
         await checkLoading(true);
         await checkLoading(false);
+        for (const mode of ['immediate', 'afterWindowLoad', 'nearViewport']) {
+            await checkPlayback(mode, 0);
+            await checkPlayback(mode, 1);
+        }
+        await checkBlockedStart(true);
+        await checkBlockedStart(false);
+        await checkEarlyStart(true);
+        await checkEarlyStart(false);
+        await checkDestroy();
     } finally {
         clearInterval(timer);
         stream.getTracks().forEach(track => track.stop());

@@ -43,14 +43,15 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
             this.parent(options);
 
             this.isOpen = false;
-            this.Video  = false;
-            this.playIfInViewInitialized = false;
+            this.Video = false;
+            this.$inView = false;
             this.$eventsController = new AbortController();
 
             this.addEvents({
                 onImport: this.$onImport,
                 onDestroy: () => {
                     this.$stopLoading?.();
+                    this.$stopWatching?.();
                     clearTimeout(this.$loadTimer);
                     this.$eventsController.abort();
                     if (this.Video) {
@@ -64,8 +65,7 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
          * event : on import
          */
         $onImport: function () {
-            const Elm     = this.getElm();
-            const buttons = Elm.querySelectorAll('[data-name="start-video"], [data-name="start-video-wrapper"]');
+            const Elm = this.getElm();
 
             this.$Container = Elm.querySelector('[data-name="video-container"]') ||
                 Elm.querySelector('.quiqqer-presentationBricks-video-videoContainer');
@@ -76,10 +76,13 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
             this.Video = this.$Container.querySelector('[data-name="video-element"], video');
             VideoUtils.preparePoster(this.$Container.querySelector('[data-name="video-poster"]'), this.getAttribute('poster'));
 
-            for (const button of buttons) {
-                button.addEventListener('click', this.$handleVideoButtonClick, {signal: this.$eventsController.signal});
-            }
+            this.$startButton = this.$Container.querySelector('[data-name="start-video-wrapper"]') ||
+                this.$Container.querySelector('[data-name="start-video"]');
+            this.$startButton?.addEventListener('click', this.$handleVideoButtonClick, {
+                signal: this.$eventsController.signal
+            });
 
+            this.$autoStart = Number(this.getAttribute('autoplay')) === 1;
             if (Number(this.getAttribute('loadnearviewport')) === 1 && !this.Video) {
                 this.$stopLoading = VideoUtils.loadNearViewport(this.$Container, () => this.ensureVideo());
                 return;
@@ -87,10 +90,6 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
 
             if (parseInt(this.getAttribute('delayvideoload'), 10) === 1) {
                 this.delayVideoLoad();
-                return;
-            }
-
-            if (!this.Video) {
                 return;
             }
 
@@ -103,28 +102,16 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
         $handleVideoButtonClick: function (event) {
             event.stopPropagation();
 
-            if (this.getElm().get('data-qui-options-openinpopup') === '1') {
+            if (Number(this.getAttribute('openinpopup')) === 1) {
                 this.openVideoInPopup();
                 return;
             }
 
+            // A click can precede both the load timer and the first observer entry.
+            this.$autoStart = false;
             this.ensureVideo();
-
-            if (!this.Video) {
-                return;
-            }
-
-            const BtnWrapper = this.getElm().querySelector('[data-name="start-video-wrapper"], .quiqqer-presentationBricks-video-buttonWrapper');
-
-            if (BtnWrapper) {
-                BtnWrapper.style.pointerEvents = 'none';
-                this.Video.style.filter        = 'none';
-                this.Video.setAttribute('controls', "1");
-                this.Video.play();
-                BtnWrapper.remove();
-            } else {
-                this.Video.setAttribute('controls', "1");
-                this.Video.play();
+            if (this.Video) {
+                this.playVideo(true);
             }
         },
 
@@ -148,6 +135,11 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
                 return;
             }
 
+            if (this.isOpen) {
+                this.$loadAfterPopup = true;
+                return;
+            }
+
             this.$stopLoading?.();
             clearTimeout(this.$loadTimer);
             this.Video = this.createVideoElement();
@@ -165,113 +157,131 @@ define('package/quiqqer/presentation-bricks/bin/Controls/Video', [
                 return;
             }
 
-            if (this.getAttribute('playifinview')) {
-                this.initPlayIfInView();
+            // Coordinate autoplay with visibility, the popup and rejected play requests.
+            this.Video.autoplay = false;
+            this.Video.addEventListener('error', () => {
+                this.Video.controls = false;
+            }, {signal: this.$eventsController.signal});
+
+            if (!this.$autoStart && !this.$startButton) {
+                this.showControls(true);
+            }
+
+            if (Number(this.getAttribute('playifinview'))) {
+                this.watchPlayback();
+            } else {
+                this.$inView = true;
+                this.updatePlayback();
             }
         },
 
-        /**
-         * Open video in a popup
-         */
-        openVideoInPopup: function () {
-            const self = this;
-
-            if (this.isOpen) {
-                return;
-            }
-            this.isOpen = true;
-
-            require(['package/quiqqer/presentation-bricks/bin/Controls/VideoInPopup'], function (VideoPopup) {
-                var Popup = new VideoPopup({
-                    video : self.getAttribute('video'),
-                    poster: self.getAttribute('poster'),
-                    events: {
-                        onCloseVideo: function () {
-                            self.isOpen = false;
-                        }
-                    }
-                });
-
-                Popup.openPopup();
+        watchPlayback: function (manual = false) {
+            this.$stopWatching?.();
+            // The original modes use a 100px inset. An explicit start works even at the edge.
+            const margin = manual || this.Video.controls || Number(this.getAttribute('loadnearviewport')) ? 0 : -100;
+            this.$stopWatching = VideoUtils.watchViewport(this.$Container, margin, visible => {
+                this.$inView = visible;
+                this.updatePlayback();
             });
         },
 
-        /**
-         * Init play if in view function
-         */
-        initPlayIfInView: function () {
-            if (this.playIfInViewInitialized || !this.Video) {
+        updatePlayback: function () {
+            if (!this.Video || this.$eventsController.signal.aborted) {
                 return;
             }
 
-            this.playIfInViewInitialized = true;
-
-            let throttleTimer = false;
-
-            /**
-             * Check if element is in view
-             * scrollOffset = 100px means:
-             * "The element is in view if the top element border is away equal or more than 100px from bottom window edge
-             * AND the bottom element border is away equal or less than 100px from top window edge."
-             *
-             * @param el
-             * @param scrollOffset
-             * @return {boolean}
-             */
-            const elementInView = (el, scrollOffset = 0) => {
-                const elementTop    = el.getBoundingClientRect().top,
-                      elementBottom = el.getBoundingClientRect().bottom,
-                      windowHeight  = (window.innerHeight || document.documentElement.clientHeight);
-
-                return (elementTop <= windowHeight - scrollOffset && elementBottom > scrollOffset);
-            };
-
-            /**
-             * Play or pause video
-             * @param offset
-             */
-            const handleVideoState = (offset = 100) => {
-                if (elementInView(this.Video, offset)) {
-                    if (this.Video.paused) {
-                        this.Video.play();
-                    }
-                } else {
+            if (this.isOpen || !this.$inView) {
+                // A video already paused by the user or ended must stay paused on return.
+                if (!this.Video.paused && !this.Video.ended) {
+                    this.$autoStart = Number(this.getAttribute('autoplay')) === 1;
                     this.Video.pause();
                 }
-            };
+                return;
+            }
 
-            /**
-             * Reduce the number of function calling
-             *
-             * @param callback
-             * @param time
-             */
-            const throttle = (callback, time) => {
-                //don't run the function while throttle timer is true
-                if (throttleTimer) {
+            if (this.$autoStart && !this.Video.ended) {
+                this.playVideo(false);
+            }
+        },
+
+        playVideo: function (manual) {
+            this.$autoStart = false;
+            if (manual && Number(this.getAttribute('playifinview'))) {
+                this.watchPlayback(true);
+            }
+
+            this.Video.play().then(() => {
+                if (manual && !this.$eventsController.signal.aborted) {
+                    this.showControls(false);
+                    this.$startButton?.remove();
+                    this.$startButton = null;
+                }
+            }).catch(error => {
+                if (this.$eventsController.signal.aborted) {
                     return;
                 }
 
-                //first set throttle timer to true so the function doesn't run
-                throttleTimer = true;
+                // Preserve the start button for another attempt or offer native controls.
+                if (!this.$startButton && !this.Video.error && error.name !== 'AbortError') {
+                    this.showControls(true);
+                    if (Number(this.getAttribute('playifinview'))) {
+                        this.watchPlayback();
+                    }
+                }
+            });
+        },
 
-                setTimeout(() => {
-                    //call the callback function in the setTimeout and set the throttle timer to false after the indicated time has passed
-                    callback();
-                    throttleTimer = false;
-                }, time);
+        showControls: function (usePreview) {
+            this.Video.controls = true;
+            this.Video.style.filter = 'none';
+
+            // Native controls paint an opaque surface before the first frame.
+            // Reuse the image selected by the browser instead of loading the original.
+            const image = this.$Container.querySelector('[data-name="video-poster"]');
+            if (usePreview && image) {
+                const setPoster = () => {
+                    if (image.currentSrc && this.Video.paused) {
+                        this.Video.poster = image.currentSrc;
+                    }
+                };
+                if (image.naturalWidth) {
+                    setPoster();
+                } else {
+                    image.addEventListener('load', setPoster, {once: true, signal: this.$eventsController.signal});
+                }
+            }
+        },
+
+        openVideoInPopup: function () {
+            if (this.isOpen) {
+                return;
+            }
+
+            this.isOpen = true;
+            this.updatePlayback();
+
+            const onClose = () => {
+                this.isOpen = false;
+                if (this.$loadAfterPopup) {
+                    this.$loadAfterPopup = false;
+                    this.ensureVideo();
+                    return;
+                }
+                this.updatePlayback();
             };
 
-            window.addEventListener('scroll', () => {
-                throttle(function () {
-                    handleVideoState(100);
-                }, 250);
-            }, {signal: this.$eventsController.signal});
+            require(['package/quiqqer/presentation-bricks/bin/Controls/VideoInPopup'], VideoPopup => {
+                if (this.$eventsController.signal.aborted) {
+                    return;
+                }
 
-            // on load
-            setTimeout(() => {
-                handleVideoState(100);
-            }, 250);
+                const popup = new VideoPopup({
+                    video: this.getAttribute('video'),
+                    poster: this.getAttribute('poster'),
+                    events: {onCloseVideo: onClose}
+                });
+                popup.openPopup();
+            }, onClose);
         }
     });
 });

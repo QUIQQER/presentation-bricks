@@ -50,6 +50,11 @@
     opacity: 0;
 }
 
+.quiqqer-presentationBricks-video-videoContainer video.quiqqer-presentationBricks-video-overlay[controls]:not(.has-frame) {
+    background: transparent;
+    opacity: 1;
+}
+
 .quiqqer-presentationBricks-video-videoContainer video.quiqqer-presentationBricks-video-overlay.has-frame {
     opacity: 1;
 }
