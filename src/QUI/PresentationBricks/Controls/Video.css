@@ -1,3 +1,37 @@
+.quiqqer-presentationBricks-video--withText {
+    --_videoGap: var(--quiqqer-presentationBricks-video-textGap, var(--_q-controlConf-videoGap, clamp(0.75rem, 2cqi, 1.5rem)));
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: var(--_videoGap);
+}
+
+.quiqqer-presentationBricks-video--withText > .quiqqer-presentationBricks-video-content,
+.quiqqer-presentationBricks-video--withText > .quiqqer-presentationBricks-video-videoContainer {
+    width: 100%;
+    min-width: 0;
+}
+
+/* The grid gap is the only space between a standalone title and the player. */
+.quiqqer-presentationBricks-video-content > .control-header:only-child {
+    margin-bottom: 0;
+}
+
+.quiqqer-presentationBricks-video--withText > .quiqqer-presentationBricks-video-videoContainer {
+    min-height: 0;
+}
+
+.quiqqer-presentationBricks-video--sideBySide {
+    container: video-layout / inline-size;
+}
+
+@container video-layout (min-width: 768px) {
+    .quiqqer-presentationBricks-video--sideBySide > .quiqqer-presentationBricks-video-content,
+    .quiqqer-presentationBricks-video--sideBySide > .quiqqer-presentationBricks-video-videoContainer {
+        grid-row: 1;
+    }
+}
+
 .quiqqer-presentationBricks-video-content {
     margin-left: auto;
     margin-right: auto;
@@ -13,9 +47,57 @@
     position: relative;
 }
 
+.quiqqer-presentationBricks-video--textBackground {
+    --_videoSurface: var(--qui-colors-surface-subtle, light-dark(#f5f5f5, #252c35));
+    --_videoTextBackground: var(--quiqqer-presentationBricks-video-textBackground, var(--_q-controlConf-videoTextBackground, var(--_videoSurface)));
+}
+
+.quiqqer-presentationBricks-video--textBackground > .quiqqer-presentationBricks-video-content {
+    align-self: stretch;
+    background-color: var(--_videoTextBackground);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-wrap: anywhere;
+    padding: clamp(1rem, 3cqi, 2.5rem);
+}
+
 /* rounded corners (template radius) */
-.quiqqer-presentationBricks-video--rounded .quiqqer-presentationBricks-video-videoContainer {
+.quiqqer-presentationBricks-video--rounded .quiqqer-presentationBricks-video-videoContainer,
+.quiqqer-presentationBricks-video--rounded:where(.quiqqer-presentationBricks-video--textBackground) > .quiqqer-presentationBricks-video-content {
     border-radius: var(--qui-radius-section, 1.5rem);
+}
+
+/* Keep the inner edges flush, including when either column has a maximum width. */
+@container video-layout (min-width: 768px) {
+    .quiqqer-presentationBricks-video--joined > :first-child {
+        margin-inline-end: 0;
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    .quiqqer-presentationBricks-video--joined > :last-child {
+        margin-inline-start: 0;
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+}
+
+@container video-layout (width < 768px) {
+    .quiqqer-presentationBricks-video--joined > * {
+        max-width: min(var(--qui-video-maxContentWidth, 100%), var(--qui-video-maxVideoWidth, 100%));
+    }
+
+    .quiqqer-presentationBricks-video--joined > :first-child {
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    .quiqqer-presentationBricks-video--joined > :last-child {
+        border-start-start-radius: 0;
+        border-start-end-radius: 0;
+    }
 }
 
 .quiqqer-presentationBricks-video-videoContainer video {

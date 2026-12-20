@@ -839,6 +839,54 @@
         <locale name="control.video.brightness.desc" context="administration" html="true">
 <en><![CDATA[To make the text above the background video more visible, you can darken the video with this option. Please enter value between <strong>0 and 100</strong>.]]></en>
         </locale>
+        <locale name="control.video.textPosition" context="administration">
+<en><![CDATA[Text position]]></en>
+        </locale>
+        <locale name="control.video.textPosition.desc" context="administration">
+<en><![CDATA[On narrow screens, text on the left moves above the video and text on the right moves below it.]]></en>
+        </locale>
+        <locale name="control.video.textPosition.top" context="administration">
+<en><![CDATA[Top]]></en>
+        </locale>
+        <locale name="control.video.textPosition.bottom" context="administration">
+<en><![CDATA[Bottom]]></en>
+        </locale>
+        <locale name="control.video.textPosition.left" context="administration">
+<en><![CDATA[Left]]></en>
+        </locale>
+        <locale name="control.video.textPosition.right" context="administration">
+<en><![CDATA[Right]]></en>
+        </locale>
+        <locale name="control.video.textGap" context="administration">
+<en><![CDATA[Spacing between text and video]]></en>
+        </locale>
+        <locale name="control.video.textGap.none" context="administration">
+<en><![CDATA[No spacing]]></en>
+        </locale>
+        <locale name="control.video.textGap.small" context="administration">
+<en><![CDATA[Small]]></en>
+        </locale>
+        <locale name="control.video.textGap.normal" context="administration">
+<en><![CDATA[Normal]]></en>
+        </locale>
+        <locale name="control.video.textGap.large" context="administration">
+<en><![CDATA[Large]]></en>
+        </locale>
+        <locale name="control.video.textGap.extraLarge" context="administration">
+<en><![CDATA[Extra large]]></en>
+        </locale>
+        <locale name="control.video.textBackgroundEnabled" context="administration">
+<en><![CDATA[Enable text background]]></en>
+        </locale>
+        <locale name="control.video.textBackgroundEnabled.desc" context="administration">
+<en><![CDATA[With no gap, the text and video form a single card. The text background remains visible on narrow screens.]]></en>
+        </locale>
+        <locale name="control.video.textBackgroundColor" context="administration">
+<en><![CDATA[Text background color]]></en>
+        </locale>
+        <locale name="control.video.textBackgroundColor.desc" context="administration">
+<en><![CDATA[Leave empty to use the subtle background color of the template. The color only applies when the text background is enabled.]]></en>
+        </locale>
         <locale name="control.video.maxVideoWidth" context="administration">
 <en><![CDATA[Video max width]]></en>
         </locale>

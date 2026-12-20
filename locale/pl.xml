@@ -831,6 +831,54 @@
         <locale name="control.video.brightness.desc" context="administration" html="true">
 <pl><![CDATA[Ta opcja pozwala przyciemnić wideo w tle, aby tekst był bardziej czytelny. Podaj wartość od <strong>0 do 100</strong>.]]></pl>
         </locale>
+        <locale name="control.video.textPosition" context="administration">
+<pl><![CDATA[Położenie tekstu]]></pl>
+        </locale>
+        <locale name="control.video.textPosition.desc" context="administration">
+<pl><![CDATA[Gdy brakuje miejsca, tekst z lewej strony pojawia się nad filmem, a tekst z prawej pod nim.]]></pl>
+        </locale>
+        <locale name="control.video.textPosition.top" context="administration">
+<pl><![CDATA[Na górze]]></pl>
+        </locale>
+        <locale name="control.video.textPosition.bottom" context="administration">
+<pl><![CDATA[Na dole]]></pl>
+        </locale>
+        <locale name="control.video.textPosition.left" context="administration">
+<pl><![CDATA[Po lewej]]></pl>
+        </locale>
+        <locale name="control.video.textPosition.right" context="administration">
+<pl><![CDATA[Po prawej]]></pl>
+        </locale>
+        <locale name="control.video.textGap" context="administration">
+<pl><![CDATA[Odstęp między tekstem a filmem]]></pl>
+        </locale>
+        <locale name="control.video.textGap.none" context="administration">
+<pl><![CDATA[Bez odstępu]]></pl>
+        </locale>
+        <locale name="control.video.textGap.small" context="administration">
+<pl><![CDATA[Mały]]></pl>
+        </locale>
+        <locale name="control.video.textGap.normal" context="administration">
+<pl><![CDATA[Normalny]]></pl>
+        </locale>
+        <locale name="control.video.textGap.large" context="administration">
+<pl><![CDATA[Duży]]></pl>
+        </locale>
+        <locale name="control.video.textGap.extraLarge" context="administration">
+<pl><![CDATA[Bardzo duży]]></pl>
+        </locale>
+        <locale name="control.video.textBackgroundEnabled" context="administration">
+<pl><![CDATA[Włącz tło tekstu]]></pl>
+        </locale>
+        <locale name="control.video.textBackgroundEnabled.desc" context="administration">
+<pl><![CDATA[Bez odstępu tekst i film tworzą jedną całość. Tło tekstu pozostaje widoczne na wąskich ekranach.]]></pl>
+        </locale>
+        <locale name="control.video.textBackgroundColor" context="administration">
+<pl><![CDATA[Kolor tła tekstu]]></pl>
+        </locale>
+        <locale name="control.video.textBackgroundColor.desc" context="administration">
+<pl><![CDATA[Pozostaw pole puste, aby użyć subtelnego koloru tła szablonu. Kolor ma zastosowanie tylko wtedy, gdy tło tekstu jest włączone.]]></pl>
+        </locale>
         <locale name="control.video.maxVideoWidth" context="administration">
 <pl><![CDATA[Maksymalna szerokość wideo]]></pl>
         </locale>

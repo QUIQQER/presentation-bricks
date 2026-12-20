@@ -1,4 +1,4 @@
-{if ($this->getAttribute('showTitle') && $this->getAttribute('frontendTitle')) || $this->getAttribute('content') != ""}
+{capture assign=videoText}{if $hasText}
     <div class="quiqqer-presentationBricks-video-content">
         {if $this->getAttribute('showTitle') && $this->getAttribute('frontendTitle')}
             <h2 class="control-header">{$this->getAttribute('frontendTitle')}</h2>
@@ -10,7 +10,9 @@
             </div>
         {/if}
     </div>
-{/if}
+{/if}{/capture}
+
+{if !$textAfterVideo}{$videoText}{/if}
 
 <div class="quiqqer-presentationBricks-video-videoContainer" data-name="video-container">
     {if $this->getAttribute('videoButton') !== 'disable'}
@@ -32,3 +34,5 @@
         </video>
     {/if}
 </div>
+
+{if $textAfterVideo}{$videoText}{/if}

@@ -42,6 +42,82 @@
         return section;
     }
 
+    async function checkTextLayout() {
+        const section = createSection();
+        const poster = section.querySelector('img');
+        const text = document.createElement('div');
+        text.className = 'quiqqer-presentationBricks-video-content';
+        text.innerHTML = '<h2 class="control-header">Film</h2>';
+        const title = text.firstElementChild;
+        const sideBySide = 'quiqqer-presentationBricks-video--sideBySide';
+        section.classList.add('quiqqer-presentationBricks-video--withText', sideBySide);
+        section.style.setProperty('--_q-controlConf-videoGap', '16px');
+        section.append(text);
+
+        try {
+            await poster.decode();
+            const rect = element => element.getBoundingClientRect();
+            check(Math.abs(rect(title).top - rect(poster).bottom - 16) < 1,
+                'Narrow player did not stack or added space below its poster');
+
+            section.style.width = '768px';
+            check(Math.abs(rect(title).left - rect(poster).right - 16) < 1,
+                'Text did not move to the right of the video');
+            section.prepend(text);
+            check(Math.abs(rect(poster).left - rect(title).right - 16) < 1,
+                'Left text overlaps the video or has an incorrect gap');
+
+            section.classList.remove(sideBySide);
+            section.style.width = '1000px';
+            section.style.setProperty('--qui-video-maxContentWidth', '800px');
+            section.style.setProperty('--qui-video-maxVideoWidth', '800px');
+            check(rect(poster).width === 800 && rect(title).width === 800 && rect(poster).left === rect(title).left,
+                'Stacked content or video lost its width constraint');
+            check(Math.abs(rect(poster).top - rect(title).bottom - 16) < 1,
+                'Template title margin increased the selected gap');
+        } finally {
+            section.remove();
+        }
+    }
+
+    async function checkJoinedTextBackground() {
+        const section = createSection();
+        const player = section.firstElementChild;
+        const text = document.createElement('div');
+        text.className = 'quiqqer-presentationBricks-video-content';
+        text.innerHTML = '<div class="control-content">Film</div>';
+        section.prepend(text);
+        const base = 'quiqqer-presentationBricks-video--';
+        section.classList.add(base + 'withText', base + 'sideBySide', base + 'rounded',
+            base + 'textBackground', base + 'joined');
+        section.style.setProperty('--_q-controlConf-videoGap', '0px');
+        section.style.setProperty('--qui-radius-section', '14px');
+        section.style.setProperty('--qui-video-maxContentWidth', '310px');
+        section.style.setProperty('--qui-video-maxVideoWidth', '400px');
+
+        try {
+            await section.querySelector('img').decode();
+            const rect = element => element.getBoundingClientRect();
+            check(rect(text).bottom === rect(player).top && rect(text).width === rect(player).width,
+                'Stacked card has a gap or mismatched widths');
+            check(getComputedStyle(text).borderBottomLeftRadius === '0px' &&
+                getComputedStyle(player).borderTopLeftRadius === '0px' &&
+                getComputedStyle(player).borderBottomLeftRadius === '14px', 'Incorrect stacked card corners');
+
+            section.style.width = '900px';
+            check(rect(text).right === rect(player).left && rect(text).height === rect(player).height,
+                'The two columns do not meet at the same height');
+            check(getComputedStyle(text).borderTopRightRadius === '0px' &&
+                getComputedStyle(player).borderTopLeftRadius === '0px' &&
+                getComputedStyle(player).borderTopRightRadius === '14px', 'Incorrect horizontal card corners');
+            section.append(text);
+            check(rect(player).right === rect(text).left && getComputedStyle(text).borderTopLeftRadius === '0px',
+                'Card no longer joins after moving the text to the right');
+        } finally {
+            section.remove();
+        }
+    }
+
     async function checkPoster() {
         const section = createSection();
         const image = section.querySelector('img');
@@ -309,6 +385,8 @@
     }
 
     try {
+        await checkTextLayout();
+        await checkJoinedTextBackground();
         await checkPoster();
         await checkLoading(true);
         await checkLoading(false);

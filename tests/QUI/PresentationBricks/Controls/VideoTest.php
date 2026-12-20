@@ -19,6 +19,40 @@ class VideoTest extends TestCase
         $this->assertSame('afterWindowLoad', $control->getAttribute('lazyLoadMode'));
     }
 
+    public function testTextAndPlayerFollowTheSelectedReadingOrder(): void
+    {
+        foreach (['top', 'left', 'bottom', 'right'] as $position) {
+            $control = new Video([
+                'textPosition' => $position,
+                'showTitle' => true,
+                'frontendTitle' => 'Film',
+                'content' => '<a href="#details">Details</a>'
+            ]);
+
+            $html = $control->getBody();
+            $this->assertSame(1, substr_count($html, '>Film</h2>'));
+            $this->assertSame(1, substr_count($html, 'href="#details"'));
+            $this->assertStringContainsString('data-name="start-video"', $html);
+            $this->assertSame(
+                in_array($position, ['top', 'left'], true),
+                strpos($html, 'href="#details"') < strpos($html, 'data-name="start-video"'),
+                $position
+            );
+        }
+    }
+
+    public function testInvalidLayoutSettingsFallBackToTheDefaultLayout(): void
+    {
+        $default = new Video(['content' => 'Intro']);
+        $invalid = new Video([
+            'content' => 'Intro',
+            'textPosition' => 'unknown',
+            'textGap' => '0; color: red'
+        ]);
+
+        $this->assertSame($default->create(), $invalid->create());
+    }
+
     public function testBorderRadiusDefaultsToOn(): void
     {
         $this->assertTrue((new Video())->getAttribute('borderRadius'));

@@ -831,6 +831,54 @@
         <locale name="control.video.brightness.desc" context="administration" html="true">
 <es><![CDATA[Esta opción permite oscurecer el vídeo de fondo para que el texto resulte más legible. Introduce un valor entre <strong>0 y 100</strong>.]]></es>
         </locale>
+        <locale name="control.video.textPosition" context="administration">
+<es><![CDATA[Posición del texto]]></es>
+        </locale>
+        <locale name="control.video.textPosition.desc" context="administration">
+<es><![CDATA[Si falta espacio, el texto de la izquierda se coloca encima del vídeo y el de la derecha debajo.]]></es>
+        </locale>
+        <locale name="control.video.textPosition.top" context="administration">
+<es><![CDATA[Arriba]]></es>
+        </locale>
+        <locale name="control.video.textPosition.bottom" context="administration">
+<es><![CDATA[Abajo]]></es>
+        </locale>
+        <locale name="control.video.textPosition.left" context="administration">
+<es><![CDATA[Izquierda]]></es>
+        </locale>
+        <locale name="control.video.textPosition.right" context="administration">
+<es><![CDATA[Derecha]]></es>
+        </locale>
+        <locale name="control.video.textGap" context="administration">
+<es><![CDATA[Espacio entre el texto y el vídeo]]></es>
+        </locale>
+        <locale name="control.video.textGap.none" context="administration">
+<es><![CDATA[Sin espacio]]></es>
+        </locale>
+        <locale name="control.video.textGap.small" context="administration">
+<es><![CDATA[Pequeño]]></es>
+        </locale>
+        <locale name="control.video.textGap.normal" context="administration">
+<es><![CDATA[Normal]]></es>
+        </locale>
+        <locale name="control.video.textGap.large" context="administration">
+<es><![CDATA[Grande]]></es>
+        </locale>
+        <locale name="control.video.textGap.extraLarge" context="administration">
+<es><![CDATA[Muy grande]]></es>
+        </locale>
+        <locale name="control.video.textBackgroundEnabled" context="administration">
+<es><![CDATA[Activar el fondo del texto]]></es>
+        </locale>
+        <locale name="control.video.textBackgroundEnabled.desc" context="administration">
+<es><![CDATA[Sin espacio, el texto y el vídeo forman una sola tarjeta. El fondo del texto sigue visible en pantallas estrechas.]]></es>
+        </locale>
+        <locale name="control.video.textBackgroundColor" context="administration">
+<es><![CDATA[Color de fondo del texto]]></es>
+        </locale>
+        <locale name="control.video.textBackgroundColor.desc" context="administration">
+<es><![CDATA[Deja el campo vacío para usar el color de fondo suave de la plantilla. El color solo se aplica si el fondo del texto está activado.]]></es>
+        </locale>
         <locale name="control.video.maxVideoWidth" context="administration">
 <es><![CDATA[Ancho máximo del vídeo]]></es>
         </locale>
