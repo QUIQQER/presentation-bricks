@@ -1042,6 +1042,10 @@
                         <locale group="quiqqer/presentation-bricks"
                                 var="control.backgroundVideo.lazyLoadMode.afterWindowLoad"/>
                     </option>
+                    <option value="nearViewport">
+                        <locale group="quiqqer/presentation-bricks"
+                                var="control.backgroundVideo.lazyLoadMode.nearViewport"/>
+                    </option>
                 </setting>
                 <setting name="backgroundColor" type="color"
                          data-qui-options-references="1" data-qui-options-dark="1"
@@ -1057,6 +1061,22 @@
                         <locale group="quiqqer/presentation-bricks"
                                 var="control.backgroundVideo.autoplay.desc"/>
                     </description>
+                </setting>
+                <setting name="playbackButton" type="select">
+                    <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton"/>
+                    <description>
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.desc"/>
+                    </description>
+                    <option value="auto">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.auto"/>
+                    </option>
+                    <option value="always">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.always"/>
+                    </option>
+                    <option value="hidden">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.hidden"/>
+                    </option>
+                    <defaultValue>auto</defaultValue>
                 </setting>
                 <setting name="muted" type="checkbox">
                     <locale group="quiqqer/presentation-bricks"
@@ -1226,6 +1246,10 @@
                         <locale group="quiqqer/presentation-bricks"
                                 var="control.video.lazyLoadMode.afterWindowLoad"/>
                     </option>
+                    <option value="nearViewport">
+                        <locale group="quiqqer/presentation-bricks"
+                                var="control.video.lazyLoadMode.nearViewport"/>
+                    </option>
                 </setting>
 
                 <setting name="borderRadius" type="checkbox">
@@ -1252,6 +1276,22 @@
                         <locale group="quiqqer/presentation-bricks"
                                 var="control.video.autoplay.desc"/>
                     </description>
+                </setting>
+                <setting name="playbackButton" type="select">
+                    <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton"/>
+                    <description>
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.desc"/>
+                    </description>
+                    <option value="auto">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.auto"/>
+                    </option>
+                    <option value="always">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.always"/>
+                    </option>
+                    <option value="hidden">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.playbackButton.hidden"/>
+                    </option>
+                    <defaultValue>auto</defaultValue>
                 </setting>
                 <setting name="muted" type="checkbox">
                     <locale group="quiqqer/presentation-bricks"
@@ -1315,6 +1355,66 @@
                     <description>
                         <locale group="quiqqer/presentation-bricks"
                                 var="control.video.brightness.desc"/>
+                    </description>
+                </setting>
+
+                <setting name="textPosition" type="select"
+                         data-qui="package/quiqqer/core/bin/QUI/controls/settings/Dependency">
+                    <locale group="quiqqer/presentation-bricks" var="control.video.textPosition"/>
+                    <description>
+                        <locale group="quiqqer/presentation-bricks" var="control.video.textPosition.desc"/>
+                    </description>
+                    <option value="top">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.textPosition.top"/>
+                    </option>
+                    <option value="bottom">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.textPosition.bottom"/>
+                    </option>
+                    <option value="left">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.textPosition.left"/>
+                    </option>
+                    <option value="right">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.textPosition.right"/>
+                    </option>
+                    <defaultValue>top</defaultValue>
+                </setting>
+
+                <setting name="textGap" type="select">
+                    <locale group="quiqqer/presentation-bricks" var="control.video.textGap"/>
+                    <option value="none">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.textGap.none"/>
+                    </option>
+                    <option value="small">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.textGap.small"/>
+                    </option>
+                    <option value="normal">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.textGap.normal"/>
+                    </option>
+                    <option value="large">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.textGap.large"/>
+                    </option>
+                    <option value="extraLarge">
+                        <locale group="quiqqer/presentation-bricks" var="control.video.textGap.extraLarge"/>
+                    </option>
+                    <defaultValue>normal</defaultValue>
+                </setting>
+
+                <setting name="textBackgroundEnabled" type="checkbox"
+                         data-dependency="textPosition" data-dependency-options="left,right">
+                    <locale group="quiqqer/presentation-bricks" var="control.video.textBackgroundEnabled"/>
+                    <description>
+                        <locale group="quiqqer/presentation-bricks" var="control.video.textBackgroundEnabled.desc"/>
+                    </description>
+                    <defaultValue>0</defaultValue>
+                </setting>
+
+                <setting name="textBackgroundColor" type="color"
+                         data-dependency="textPosition" data-dependency-options="left,right"
+                         data-qui-options-references="1" data-qui-options-dark="1"
+                         data-qui-options-defaultcolor="">
+                    <locale group="quiqqer/presentation-bricks" var="control.video.textBackgroundColor"/>
+                    <description>
+                        <locale group="quiqqer/presentation-bricks" var="control.video.textBackgroundColor.desc"/>
                     </description>
                 </setting>
 

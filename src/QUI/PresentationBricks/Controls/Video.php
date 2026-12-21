@@ -15,6 +15,15 @@ use QUI;
  */
 class Video extends QUI\Control
 {
+    // Match the responsive gap presets of MultiLayout.
+    private const TEXT_GAPS = [
+        'none' => '0px',
+        'small' => 'clamp(0.5rem, 1.5cqi, 1rem)',
+        'normal' => 'clamp(0.75rem, 2cqi, 1.5rem)',
+        'large' => 'clamp(1rem, 4cqi, 2.5rem)',
+        'extraLarge' => 'clamp(1.25rem, 6cqi, 4rem)',
+    ];
+
     /**
      * constructor
      *
@@ -30,6 +39,7 @@ class Video extends QUI\Control
             'shortVideo' => false,
             'lazyLoadMode' => 'afterWindowLoad',
             'autoplay' => true,
+            'playbackButton' => 'auto',
             'muted' => true,
             'loop' => true,
             'playsinline' => true,
@@ -37,6 +47,10 @@ class Video extends QUI\Control
             'videoButton' => 'showPermanent', // showPermanent, showOnMouseOver, disable
             'videoButtonAction' => 'playInWebsite', // playInWebsite, openInPopup
             'videoBrightness' => 50,
+            'textPosition' => 'top',
+            'textGap' => 'normal',
+            'textBackgroundEnabled' => false,
+            'textBackgroundColor' => '',
             'maxVideoWidth' => '',
             'maxContentWidth' => '',
             'borderRadius' => true,
@@ -64,7 +78,6 @@ class Video extends QUI\Control
         $loop = false;
         $playsinline = false;
         $videoBrightness = 50;
-        $delayVideoLoad = false;
 
         $this->setJavaScriptControlOption('openinpopup', 0);
 
@@ -113,20 +126,22 @@ class Video extends QUI\Control
             $this->getAttribute('shortVideo') ? (string)$this->getAttribute('shortVideo') : (string)$this->getAttribute('video')
         );
 
-        if (
-            $this->getAttribute('lazyLoadMode') === 'afterWindowLoad' &&
-            $posterUrl &&
-            $inlineVideoUrl
-        ) {
-            $delayVideoLoad = true;
-        }
+        $mode = $this->getAttribute('lazyLoadMode');
+        $loadNearViewport = $mode === 'nearViewport';
+        $delayVideoLoad = $mode === 'afterWindowLoad' && $posterUrl && $inlineVideoUrl;
 
         $this->setJavaScriptControlOption('playifinview', intval($this->getAttribute('playIfInView')));
         $this->setJavaScriptControlOption('autoplay', intval($autoplay));
+        $playbackButton = $this->getAttribute('playbackButton');
+        $this->setJavaScriptControlOption(
+            'playbackbutton',
+            in_array($playbackButton, ['always', 'hidden'], true) ? $playbackButton : 'auto'
+        );
         $this->setJavaScriptControlOption('muted', intval($muted));
         $this->setJavaScriptControlOption('loop', intval($loop));
         $this->setJavaScriptControlOption('playsinline', intval($playsinline));
         $this->setJavaScriptControlOption('delayvideoload', intval($delayVideoLoad));
+        $this->setJavaScriptControlOption('loadnearviewport', intval($loadNearViewport));
         $this->setJavaScriptControlOption('delayvideoloaddelay', 250);
 
         if ($posterUrl) {
@@ -153,6 +168,26 @@ class Video extends QUI\Control
             $this->addCSSClass('quiqqer-presentationBricks-video--rounded');
         }
 
+        $textPosition = $this->getAttribute('textPosition');
+        $hasText = ($this->getAttribute('showTitle') && $this->getAttribute('frontendTitle'))
+            || trim((string)$this->getAttribute('content')) !== '';
+
+        if ($hasText) {
+            $this->addCSSClass('quiqqer-presentationBricks-video--withText');
+
+            $gap = $this->getAttribute('textGap');
+            if (!is_string($gap) || !isset(self::TEXT_GAPS[$gap])) {
+                $gap = 'normal';
+            }
+
+            $this->setStyle('--_q-controlConf-videoGap', self::TEXT_GAPS[$gap]);
+
+            if (in_array($textPosition, ['left', 'right'], true)) {
+                $this->addCSSClass('quiqqer-presentationBricks-video--sideBySide');
+                $this->applyTextBackground($gap);
+            }
+        }
+
         $this->setStyles([
             '--qui-video-videoBrightness' => $videoBrightness,
             '--qui-video-maxVideoWidth' => $this->checkMaxWidth($this->getAttribute('maxVideoWidth')),
@@ -161,18 +196,40 @@ class Video extends QUI\Control
 
         $Engine->assign([
             'this' => $this,
+            'hasText' => $hasText,
+            'textAfterVideo' => in_array($textPosition, ['bottom', 'right'], true),
             'posterImage' => $PosterImage,
             'posterUrl' => $posterUrl,
             'inlineVideoUrl' => $inlineVideoUrl,
-            'autoplay' => $autoplay,
+            'popupLabel' => $inlineVideoUrl && $videoUrl && $inlineVideoUrl !== $videoUrl
+                ? 'control.video.btn.full'
+                : 'control.video.btn.player',
             'muted' => $muted,
             'loop' => $loop,
             'playsinline' => $playsinline,
             'buttonFile' => dirname(__FILE__) . '/Video.button.html',
-            'delayVideoLoad' => $delayVideoLoad
+            'delayVideoLoad' => $delayVideoLoad,
+            'loadNearViewport' => $loadNearViewport
         ]);
 
         return $Engine->fetch(dirname(__FILE__) . '/Video.default.html');
+    }
+
+    private function applyTextBackground(string $gap): void
+    {
+        if (!$this->getAttribute('textBackgroundEnabled')) {
+            return;
+        }
+
+        $this->addCSSClass('quiqqer-presentationBricks-video--textBackground');
+        if ($gap === 'none') {
+            $this->addCSSClass('quiqqer-presentationBricks-video--joined');
+        }
+
+        $color = QUI\Projects\Colors::toCss($this->getAttribute('textBackgroundColor'));
+        if ($color !== '') {
+            $this->setStyle('--_q-controlConf-videoTextBackground', $color);
+        }
     }
 
     /**

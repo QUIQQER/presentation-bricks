@@ -621,13 +621,16 @@
 <pt><![CDATA[Carregamento do vídeo]]></pt>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.desc" context="administration" html="true">
-<pt><![CDATA[Por predefinição, o vídeo é preparado depois de a página carregar por completo. Para isso, deve ser definida uma imagem de capa. Sem imagem de capa, o vídeo continua a carregar imediatamente.]]></pt>
+<pt><![CDATA[Para vídeos mais abaixo na página, escolha o carregamento ao aproximar-se da área visível. Neste modo, ative a reprodução automática e a reprodução na área visível para iniciar o vídeo apenas quando estiver visível. O carregamento após o da página requer uma imagem de capa. Sem ela, este modo carrega o vídeo imediatamente.]]></pt>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.immediate" context="administration">
 <pt><![CDATA[Carregar imediatamente]]></pt>
         </locale>
         <locale name="control.backgroundVideo.lazyLoadMode.afterWindowLoad" context="administration">
 <pt><![CDATA[Carregar após o carregamento completo da página]]></pt>
+        </locale>
+        <locale name="control.backgroundVideo.lazyLoadMode.nearViewport" context="administration">
+<pt><![CDATA[Carregar ao aproximar-se da área visível]]></pt>
         </locale>
         <locale name="control.backgroundVideo.autoplay" context="administration">
 <pt><![CDATA[Reprodução automática]]></pt>
@@ -745,7 +748,7 @@
 <pt><![CDATA[Carregamento do vídeo]]></pt>
         </locale>
         <locale name="control.video.lazyLoadMode.desc" context="administration" html="true">
-<pt><![CDATA[Por predefinição, o vídeo é preparado depois de a página carregar por completo. Para isso, deve ser definida uma imagem de capa. Sem imagem de capa, o vídeo continua a carregar imediatamente.]]></pt>
+<pt><![CDATA[Para vídeos mais abaixo na página, escolha o carregamento ao aproximar-se da área visível. Neste modo, ative a reprodução automática e a reprodução na área visível para iniciar o vídeo apenas quando estiver visível. O carregamento após o da página requer uma imagem de capa. Sem ela, este modo carrega o vídeo imediatamente.]]></pt>
         </locale>
         <locale name="control.video.lazyLoadMode.immediate" context="administration">
 <pt><![CDATA[Carregar imediatamente]]></pt>
@@ -753,11 +756,29 @@
         <locale name="control.video.lazyLoadMode.afterWindowLoad" context="administration">
 <pt><![CDATA[Carregar após o carregamento completo da página]]></pt>
         </locale>
+        <locale name="control.video.lazyLoadMode.nearViewport" context="administration">
+<pt><![CDATA[Carregar ao aproximar-se da área visível]]></pt>
+        </locale>
         <locale name="control.video.playIfInView" context="administration">
 <pt><![CDATA[Reproduzir quando estiver visível]]></pt>
         </locale>
         <locale name="control.video.playIfInView.desc" context="administration">
 <pt><![CDATA[O vídeo só é reproduzido quando está na área visível. Caso contrário, é colocado em pausa, por exemplo, quando o utilizador continua a percorrer a página.]]></pt>
+        </locale>
+        <locale name="control.video.playbackButton" context="administration">
+<pt><![CDATA[Botão pequeno de reprodução e pausa]]></pt>
+        </locale>
+        <locale name="control.video.playbackButton.auto" context="administration">
+<pt><![CDATA[Automático (recomendado)]]></pt>
+        </locale>
+        <locale name="control.video.playbackButton.always" context="administration">
+<pt><![CDATA[Mostrar sempre]]></pt>
+        </locale>
+        <locale name="control.video.playbackButton.hidden" context="administration">
+<pt><![CDATA[Ocultar]]></pt>
+        </locale>
+        <locale name="control.video.playbackButton.desc" context="administration">
+<pt><![CDATA[O modo automático mostra o botão no canto inferior direito com a reprodução automática. «Mostrar sempre» também permite iniciar a reprodução manualmente. O botão grande na página e os controlos do navegador têm prioridade. Ocultar o botão pode impedir a pausa da pré-visualização.]]></pt>
         </locale>
         <locale name="control.video.autoplay" context="administration">
 <pt><![CDATA[Reprodução automática]]></pt>
@@ -809,6 +830,54 @@
         </locale>
         <locale name="control.video.brightness.desc" context="administration" html="true">
 <pt><![CDATA[Esta opção permite escurecer o vídeo de fundo para tornar o texto mais legível. Introduz um valor entre <strong>0 e 100</strong>.]]></pt>
+        </locale>
+        <locale name="control.video.textPosition" context="administration">
+<pt><![CDATA[Posição do texto]]></pt>
+        </locale>
+        <locale name="control.video.textPosition.desc" context="administration">
+<pt><![CDATA[Se o espaço for limitado, o texto à esquerda passa para cima do vídeo e o da direita para baixo.]]></pt>
+        </locale>
+        <locale name="control.video.textPosition.top" context="administration">
+<pt><![CDATA[Em cima]]></pt>
+        </locale>
+        <locale name="control.video.textPosition.bottom" context="administration">
+<pt><![CDATA[Em baixo]]></pt>
+        </locale>
+        <locale name="control.video.textPosition.left" context="administration">
+<pt><![CDATA[À esquerda]]></pt>
+        </locale>
+        <locale name="control.video.textPosition.right" context="administration">
+<pt><![CDATA[À direita]]></pt>
+        </locale>
+        <locale name="control.video.textGap" context="administration">
+<pt><![CDATA[Espaço entre o texto e o vídeo]]></pt>
+        </locale>
+        <locale name="control.video.textGap.none" context="administration">
+<pt><![CDATA[Sem espaço]]></pt>
+        </locale>
+        <locale name="control.video.textGap.small" context="administration">
+<pt><![CDATA[Pequeno]]></pt>
+        </locale>
+        <locale name="control.video.textGap.normal" context="administration">
+<pt><![CDATA[Normal]]></pt>
+        </locale>
+        <locale name="control.video.textGap.large" context="administration">
+<pt><![CDATA[Grande]]></pt>
+        </locale>
+        <locale name="control.video.textGap.extraLarge" context="administration">
+<pt><![CDATA[Muito grande]]></pt>
+        </locale>
+        <locale name="control.video.textBackgroundEnabled" context="administration">
+<pt><![CDATA[Ativar o fundo do texto]]></pt>
+        </locale>
+        <locale name="control.video.textBackgroundEnabled.desc" context="administration">
+<pt><![CDATA[Sem espaço, o texto e o vídeo formam um único bloco. O fundo do texto permanece visível em ecrãs estreitos.]]></pt>
+        </locale>
+        <locale name="control.video.textBackgroundColor" context="administration">
+<pt><![CDATA[Cor de fundo do texto]]></pt>
+        </locale>
+        <locale name="control.video.textBackgroundColor.desc" context="administration">
+<pt><![CDATA[Deixe o campo vazio para usar a cor de fundo suave do modelo. A cor só se aplica quando o fundo do texto está ativo.]]></pt>
         </locale>
         <locale name="control.video.maxVideoWidth" context="administration">
 <pt><![CDATA[Largura máxima do vídeo]]></pt>
@@ -1094,6 +1163,21 @@
     </groups>
 
     <groups name="quiqqer/presentation-bricks" datatype="js">
+        <locale name="control.video.preview.pause" context="frontend">
+<pt><![CDATA[Pausar pré-visualização]]></pt>
+        </locale>
+        <locale name="control.video.preview.play" context="frontend">
+<pt><![CDATA[Reproduzir pré-visualização]]></pt>
+        </locale>
+        <locale name="control.video.pause" context="frontend">
+<pt><![CDATA[Pausar vídeo]]></pt>
+        </locale>
+        <locale name="control.video.play" context="frontend">
+<pt><![CDATA[Reproduzir vídeo]]></pt>
+        </locale>
+        <locale name="control.video.dialog" context="frontend">
+<pt><![CDATA[Leitor de vídeo]]></pt>
+        </locale>
         <locale name="CountUpBasicSettings.entries.button.text" context="administration">
 <pt><![CDATA[Adicionar entrada]]></pt>
         </locale>
@@ -1435,6 +1519,12 @@
         </locale>
         <locale name="control.backgroundVideo.btnText">
 <pt><![CDATA[Ver o vídeo]]></pt>
+        </locale>
+        <locale name="control.video.btn.full">
+<pt><![CDATA[Ver vídeo completo]]></pt>
+        </locale>
+        <locale name="control.video.btn.player">
+<pt><![CDATA[Abrir o leitor de vídeo]]></pt>
         </locale>
         <locale name="control.video.btn.title">
 <pt><![CDATA[Reproduzir vídeo]]></pt>

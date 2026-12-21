@@ -11,6 +11,7 @@ use QUI\PresentationBricks\Controls\Counter;
 use QUI\PresentationBricks\Controls\ImageCompare;
 use QUI\PresentationBricks\Controls\Progressbar;
 use QUI\PresentationBricks\Controls\StickyContent;
+use QUI\PresentationBricks\Controls\Video;
 use QUI\PresentationBricks\Controls\WallpaperText;
 use QUI\Projects\Colors;
 use QUI\Projects\Manager;
@@ -83,12 +84,60 @@ class ColorOutputTest extends TestCase
         $xpath = new \DOMXPath($document);
         $fields = $xpath->query('//setting[@type="color"]');
         $this->assertNotFalse($fields);
-        $this->assertCount(7, $fields);
+        $this->assertCount(8, $fields);
 
         foreach ($fields as $field) {
             $this->assertSame('1', $xpath->evaluate('string(@data-qui-options-references)', $field));
             $this->assertSame('1', $xpath->evaluate('string(@data-qui-options-dark)', $field));
         }
+    }
+
+    public function testVideoTextBackgroundUsesTheTemplateUnlessOverridden(): void
+    {
+        $settings = [
+            'content' => 'Film',
+            'textPosition' => 'left',
+            'textBackgroundEnabled' => true
+        ];
+        $property = '--_q-controlConf-videoTextBackground';
+        $default = (new Video($settings))->create();
+        $this->assertStringContainsString('quiqqer-presentationBricks-video--textBackground', $default);
+        $this->assertStringNotContainsString($property, $default);
+
+        $settings['textBackgroundColor'] = '#fff;display:none';
+        $this->assertSame($default, (new Video($settings))->create());
+
+        $settings['textBackgroundColor'] = self::PAIR;
+        $this->assertStringContainsString($property . ':' . self::CSS_PAIR, (new Video($settings))->create());
+
+        $settings['textPosition'] = 'right';
+        $settings['textBackgroundColor'] = self::BACKGROUND;
+        $this->assertStringContainsString($property . ':' . self::CSS_BACKGROUND, (new Video($settings))->create());
+    }
+
+    public function testVideoIgnoresInactiveBackgroundSettings(): void
+    {
+        foreach (['top', 'bottom', 'left', 'right'] as $position) {
+            $settings = [
+                'textPosition' => $position,
+                'textGap' => 'none',
+                'content' => 'Film'
+            ];
+            $original = (new Video($settings))->create();
+            $settings['textBackgroundColor'] = self::PAIR;
+            $this->assertSame($original, (new Video($settings))->create());
+
+            if ($position === 'top' || $position === 'bottom') {
+                $settings['textBackgroundEnabled'] = true;
+                $this->assertSame($original, (new Video($settings))->create());
+            }
+        }
+
+        $this->assertSame((new Video())->create(), (new Video([
+            'textPosition' => 'right',
+            'textBackgroundEnabled' => true,
+            'textBackgroundColor' => self::PAIR
+        ]))->create());
     }
 
     public function testVideoColorsAndDefaults(): void
